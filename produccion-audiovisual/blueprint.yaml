@@ -1,0 +1,815 @@
+# Blueprint QDD: producción audiovisual con calidad de cine (testimonio, institucional, de marca o para redes).
+# Cómo pasar de un encargo («haz un video de un minuto») a un video profesional, capa por capa: primero la entrevista
+# creativa que descubre lo que la persona de verdad quiere, después el guion, el guion técnico, la voz, la imagen, el
+# montaje, el color, el sonido, los textos y el control de calidad con una pauta de producción medible.
+# Destilado de un testimonio de 60 s producido con IA (voz real regrabada y elegida por datos, formato 2.39:1, capítulos
+# con las preguntas del encargo, control de calidad automático) y de sus fallos: un guion armado antes de entender el
+# encargo que hubo que rehacer tres veces, frases que no eran de la persona, tomas grabadas en paralelo que se mezclaron,
+# subtítulos pegados, láminas tapadas por las franjas, un render sin tope de memoria que botó la sesión gráfica y
+# preguntas técnicas a quien solo quería contar su historia.
+# Ampliado con una segunda versión del mismo testimonio («el viaje»: dron real, mundos generados con IA, voz de locutor,
+# eco, radio antigua, música con picos en las pausas, cortes al ritmo y subida a una plataforma de video) y con lo que la
+# persona encontró a ojo y oído y el control de calidad no veía: una palabra final cortada y sin fuerza («…que se
+# cum…»), saltos y retrocesos dentro de la misma toma por ajustar los cortes al ritmo, un cuadro negro escondido en la
+# costura de un video ya editado, el primer cuadro de un clip generado que era de otra escena, fuentes que se acababan
+# antes que su tramo (la imagen se congelaba), un dron que se veía detenido, un paisaje oscuro y la sonoridad fuera de pauta.
+#
+#   qdd blueprint add produccion-audiovisual
+#   qdd blueprint apply produccion-audiovisual
+#   qdd modules approve produccion-audiovisual
+id: produccion-audiovisual
+nombre: Producción audiovisual con calidad de cine
+version: 1.0.0
+requiere_qdd: 2.8.0
+licencia: MIT
+descripcion: >
+  Un video corto se produce por capas y cada capa se aprueba antes de pasar a la siguiente: la entrevista creativa
+  (propósito, público, qué debe sentir y hacer quien lo ve, referentes y antirreferentes), la frase eje, el guion
+  literario, el guion técnico (qué se oye, qué se ve y qué texto aparece en cada momento), la grabación de la voz real
+  con tomas elegidas por datos, la imagen, el montaje, el color, el sonido, los textos y el control de calidad con una
+  pauta medible antes de entregar. El montaje es un archivo de datos versionado que una prueba determinista valida
+  (sin saltos, retrocesos, cuadros de otra toma ni fuentes agotadas) y el render pasa por una puerta de calidad que
+  mide diálogo, continuidad, destellos, audio y formato: un render con un problema nunca se publica. La IA pregunta,
+  propone con una opción recomendada y produce; la persona decide.
+
+alcance:
+  incluye:
+    - "Entrevista creativa guiada con la persona dueña del video y su registro como brief aprobado"
+    - "Frase eje, arco narrativo y guion literario con presupuesto de palabras para la duración"
+    - "Guion técnico con lista de planos: imagen, ángulo, movimiento, textos en pantalla y sonido por momento"
+    - "Grabación guiada de la voz real, varias tomas por frase, y elección de tomas por ruido, ritmo, pausas, entonación e inteligibilidad"
+    - "Imagen: tomas propias (cámara, drone, pantalla) y material de archivo con permiso, recortado sin caras ni datos sin consentimiento"
+    - "Montaje sincronizado con la voz, color con un look único, mezcla de diálogo y música, gráficos y subtítulos"
+    - "Control de calidad automático con la pauta de producción y revisión humana del borrador antes de entregar"
+    - "Diseño de sonido: voz de locutor y, cuando el video los lleva, eco en las ideas clave, efectos de época y música con picos en las pausas"
+    - "Montaje al ritmo de la música sin romper la continuidad de las tomas, validado por una prueba determinista"
+    - "Puerta de calidad sobre el render: diálogo completo, continuidad (congelados, negros, cortes, saltos), destellos, audio y formato"
+    - "Preparación del archivo de entrega y, si se publica en una plataforma de video, la subida no listada con el visto bueno de la persona"
+  excluye:
+    - "Voces sintéticas o clonadas y personas generadas por IA"
+    - "La compra de licencias de música o material de archivo"
+    - "La publicación pública, la difusión y la pauta pagada: las decide y las hace la persona"
+    - "Rodajes con equipo profesional externo (iluminación, cámaras de cine, actores)"
+    - "La identidad de marca misma (ver project-branding): aquí solo se aplica"
+    - "Personas reconocibles sin su consentimiento: ese material se descarta o se recorta, nunca se difumina para usarlo igual"
+
+vocabulario:
+  - termino: brief
+    definicion: >
+      El registro aprobado de la entrevista creativa: el encargo literal, el propósito, el público, qué debe sentir y
+      hacer quien lo ve, el tono, los referentes y antirreferentes, la duración, dónde se verá y qué no puede decir.
+  - termino: frase eje
+    definicion: La idea del video en una frase que la persona reconoce como suya; todo lo demás la sirve o se corta.
+  - termino: guion literario
+    definicion: Lo que se dice, frase por frase, con las palabras de la persona.
+  - termino: guion técnico
+    definicion: Por cada momento, qué se oye, qué se ve (plano, ángulo, movimiento) y qué texto aparece; la pauta del rodaje y del montaje.
+  - termino: plano
+    definicion: Una toma continua de imagen; se describe por su tamaño (general, medio, primer plano), ángulo y movimiento.
+  - termino: cobertura
+    definicion: Tener de una misma escena planos de distintos tamaños para poder cortar sin saltos.
+  - termino: toma
+    definicion: Una grabación de una frase; se guardan todas y nunca se sobrescriben.
+  - termino: capítulo
+    definicion: Un rótulo en pantalla que marca una parte del video, por ejemplo cada pregunta del encargo.
+  - termino: pauta
+    definicion: Los números medibles que el render debe cumplir (sonoridad, pico real, subtítulos, formato, duración).
+  - termino: notas de dirección
+    definicion: >
+      Por cada momento del guion: qué debe sentir quien lo ve (una sola emoción), qué pregunta abre o responde, qué
+      muestra la imagen que la voz no dice, y su ritmo. Es el mapa mental del director, escrito para que cada capa lo siga.
+  - termino: motivo visual
+    definicion: Una imagen o movimiento que se repite y carga la idea del video (por ejemplo, subir); da unidad sin explicarla.
+  - termino: antirreferente
+    definicion: Un video o estilo al que la persona no quiere parecerse; dice tanto como un referente.
+  - termino: montaje
+    definicion: >
+      La lista de tramos del video, como datos versionados: cuándo empieza y termina cada tramo, de qué fuente sale,
+      desde qué segundo de la fuente, a qué velocidad y con qué encuadre. Desde ella se genera la imagen y se prueba.
+  - termino: tramo
+    definicion: Un trozo continuo del video que sale de una sola toma de una fuente.
+  - termino: costura
+    definicion: >
+      Un corte que ya trae una fuente editada (un video que alguien montó antes). Dentro de un tramo se ve como un salto,
+      y a veces esconde un cuadro negro o de otra toma.
+  - termino: acento
+    definicion: Un golpe de la música (bombo, ataque de cuerdas, entrada de una sección) donde un corte se siente natural.
+  - termino: puerta de calidad
+    definicion: El control de calidad que corre al final de cada render y lo da por malo si encuentra un problema.
+  - termino: velo
+    definicion: Una sombra suave y amplia detrás de un texto para que se lea sobre un fondo claro sin poner una caja.
+  - termino: congelado
+    definicion: Cuadros iguales seguidos; pasa cuando un tramo pide más de lo que dura su fuente o se detiene la cámara.
+  - termino: destello
+    definicion: Un cambio brusco de brillo en toda la imagen; muchos seguidos pueden provocar crisis fotosensibles.
+
+parametros:
+  - id: duracion_s
+    pregunta: ¿Cuántos segundos puede durar el video como máximo?
+    tipo: numero
+    por_defecto: "60"
+    ejemplos: ["30", "60", "90"]
+  - id: idioma
+    pregunta: ¿En qué idioma y variante habla el video?
+    tipo: texto
+    por_defecto: "es-CL"
+    ejemplos: ["es-CL", "es-MX", "en-US"]
+  - id: palabras_por_minuto
+    pregunta: ¿A qué ritmo habla la voz, en palabras por minuto, para calcular cuánto texto cabe?
+    ayuda: 130–150 se entiende bien en video; más rápido cansa, más lento aburre.
+    tipo: numero
+    por_defecto: "140"
+    ejemplos: ["130", "140", "150"]
+  - id: aceleracion_maxima
+    pregunta: ¿Cuánto se puede acelerar la voz sin cambiar su tono, como máximo?
+    ayuda: Con un estirador de tiempo que conserva tono y formantes, hasta 1,10× no se nota; desde 1,15× suena apurado.
+    tipo: numero
+    por_defecto: "1.10"
+    ejemplos: ["1.00", "1.08", "1.15"]
+  - id: sonoridad
+    pregunta: ¿A qué sonoridad integrada, en LUFS, se entrega el audio?
+    ayuda: -16 para redes y compilados; -23 para televisión (EBU R128); -27 para cine en casa (diálogo).
+    tipo: numero
+    por_defecto: "-16"
+    ejemplos: ["-14", "-16", "-23", "-27"]
+  - id: resolucion
+    pregunta: ¿A qué resolución se entrega?
+    ayuda: Se escribe ancho x alto; un video vertical va con el alto mayor (1080x1920, 2160x3840).
+    tipo: texto
+    por_defecto: "1920x1080"
+    ejemplos: ["1920x1080", "3840x2160", "1080x1920", "2160x3840"]
+  - id: cuadros_por_segundo
+    pregunta: ¿A cuántos cuadros por segundo se entrega?
+    tipo: texto
+    por_defecto: "59.94"
+    ejemplos: ["23.976", "29.97", "59.94"]
+  - id: tomas_por_frase
+    pregunta: ¿Cuántas tomas se piden por frase antes de elegir?
+    tipo: numero
+    por_defecto: "3"
+    ejemplos: ["2", "3", "5"]
+  - id: musica_fondo_db
+    pregunta: ¿A cuántos dB bajo su nivel va la música mientras habla la voz?
+    ayuda: -16 deja la voz clara sin que la música desaparezca; más cerca de 0 compite con la voz.
+    tipo: numero
+    por_defecto: "-16"
+    ejemplos: ["-12", "-16", "-20"]
+  - id: musica_pico_db
+    pregunta: ¿A cuántos dB sube la música en las pausas importantes?
+    tipo: numero
+    por_defecto: "-7"
+    ejemplos: ["-4", "-7", "-10"]
+  - id: ritmo_cortes
+    pregunta: ¿Los cortes de lo filmado caen en los acentos de la música?
+    ayuda: Cortar al ritmo se siente profesional; nunca a costa de que una toma salte o vuelva atrás.
+    tipo: texto
+    por_defecto: "si"
+    ejemplos: ["si", "no"]
+  - id: aire_cara_px
+    pregunta: ¿Cuántos píxeles de aire, como mínimo, quedan entre un texto y la cabeza de la estrella?
+    tipo: numero
+    por_defecto: "40"
+    ejemplos: ["24", "40", "64"]
+  - id: suavizado_estabilizacion_s
+    pregunta: ¿Con qué ventana, en segundos, se suaviza el movimiento de una toma en mano al estabilizarla?
+    ayuda: 1 s quita el temblor de la mano y conserva el movimiento intencional; más largo deja la toma quieta pero «flota», más corto deja vaivén.
+    tipo: numero
+    por_defecto: "1"
+    ejemplos: ["0.5", "1", "2"]
+
+constantes:
+  - id: pico_real
+    valor: "-2 dBTP"
+    por_que: el máximo que piden las plataformas de streaming; sobre eso la codificación recorta y distorsiona
+  - id: caracteres_por_linea
+    valor: "42"
+    por_que: guía pública de subtítulos de Netflix (Timed Text Style Guide); más largo no se alcanza a leer. Los caracteres se cuentan con espacios
+  - id: lineas_subtitulo
+    valor: "2"
+    por_que: tres líneas tapan la imagen y no se leen a tiempo
+  - id: caracteres_por_segundo
+    valor: "17"
+    por_que: velocidad de lectura para público adulto de la guía de Netflix
+  - id: duracion_subtitulo
+    valor: "entre 0,83 s y 7 s"
+    por_que: menos no se alcanza a leer; más se relee y distrae
+  - id: separacion_subtitulos
+    valor: "2 cuadros"
+    por_que: pegados, el ojo no nota que cambió el subtítulo
+  - id: gancho
+    valor: "los primeros 5 s"
+    por_que: es lo que decide si alguien sigue mirando; ahí va la imagen o la frase más fuerte, nunca un logo
+  - id: fundido
+    valor: "1 s desde negro al inicio y 1,5 s a negro al final"
+    por_que: el lenguaje del cine para abrir y cerrar; sin él el video empieza y termina de golpe
+  - id: congelado_maximo
+    valor: "0,3 s"
+    por_que: una imagen quieta más larga se lee como un error de reproducción, no como una pausa
+  - id: destellos_por_segundo
+    valor: "3"
+    por_que: criterio de Harding (ITU-R BT.1702); más destellos por segundo pueden provocar crisis fotosensibles
+  - id: palabra_dicha
+    valor: "75 % de parecido"
+    por_que: el transcriptor escribe nombres propios a su manera («Maya» por «Maia»), pero una palabra a medias («cum» por «cumplan») no llega
+  - id: tolerancia_acento
+    valor: "1 cuadro"
+    por_que: un corte a más de un cuadro del golpe de la música ya se siente desfasado
+  - id: continuidad
+    valor: "1 cuadro"
+    por_que: menos de un cuadro de diferencia entre donde quedó la toma y donde sigue no se ve; más ya es un salto
+  - id: margen_costura
+    valor: "2 cuadros del video, contados desde la costura hacia dentro del tramo"
+    por_que: la detección de cambios de escena puede correrse un cuadro; dos de margen asegura que no se cuele uno de otra toma
+  - id: tolerancia_corte
+    valor: "2 cuadros del video a cada lado"
+    por_que: el detector de cambios de escena puede marcar el corte un cuadro antes o después de donde está en el montaje
+  - id: otro_plano
+    valor: "3 s"
+    por_que: saltar menos de eso dentro de la misma toma se ve como un salto; más ya se lee como un plano nuevo
+  - id: archivo_plataforma
+    valor: "H.264 High, GOP cerrado de medio segundo, color BT.709 etiquetado, inicio rápido, AAC 384 kb/s, subido escalado a 2160p"
+    por_que: la plataforma recomprime todo; un archivo limpio, etiquetado y en 4K recibe el mejor códec incluso para quien lo ve en 1080p
+  - id: temblor_maximo
+    valor: "3 px"
+    por_que: una toma en mano con más vaivén se ve amateur; se mide sobre la toma antes de poner textos, o en una región sin texto, nunca sobre el render con textos quemados (el ajuste se ancla en las esquinas del texto y la medida cae a casi cero) y solo con el movimiento del fondo, igual que se estabiliza, porque medir el cuadro completo cuenta también a la persona que camina y al piso por paralaje, y una toma estable sale temblorosa
+  - id: ajuste_fondo
+    valor: "1 px"
+    por_que: los puntos del fondo calzan con el movimiento de la cámara a menos de un píxel; los que no calzan son la persona que camina o el piso cercano (paralaje) y no se cuentan
+  - id: deteccion_cara
+    valor: "cada 3 cuadros, a media resolución"
+    por_que: la cabeza no cambia de lugar en un octavo de segundo; detectar cada cuadro a resolución completa cuesta seis veces más sin cambiar el resultado
+  - id: falso_positivo_cara
+    valor: "un salto de más de 0,6 anchos de cara o un tamaño fuera de 0,6–1,6× del anterior"
+    por_que: entre dos detecciones una cabeza real no salta tanto ni cambia tanto de tamaño; lo que lo hace es una textura que el detector confundió con una cara
+  - id: cabeza_desde_cara
+    valor: "10 % a la izquierda, 25 % hacia arriba, ancho ×1,2 y alto ×1,55"
+    por_que: el detector encuadra de las cejas al labio; estas proporciones lo llevan a pelo y mentón, que es lo que un texto no puede tocar
+  - id: zona_segura_vertical
+    valor: "14 % arriba, 35 % abajo y 6 % a los lados"
+    por_que: es lo que tapan los botones, el nombre y el texto de los anuncios en los videos verticales de las redes
+
+preguntas:
+  - id: voz
+    pregunta: ¿De dónde sale la voz del video?
+    ayuda: Una voz grabada para el video se entiende mejor; el archivo (un webinar, una entrevista) es más espontáneo pero suele sonar mal.
+    por_defecto: grabada
+    opciones:
+      - valor: grabada
+        descripcion: La persona graba cada frase del guion, con varias tomas.
+        decisiones:
+          - "Se graba con un micrófono cercano en patrón cardioide, a un palmo, con una cuenta regresiva audible y un archivo por toma"
+        invariantes:
+          - "Cada frase tiene al menos {{tomas_por_frase}} tomas antes de elegir, salvo que la persona apruebe una antes"
+        conformidad:
+          - id: VC-V01
+            titulo: Tomas guardadas aparte
+            cuando: se graba una frase varias veces
+            entonces: cada toma queda en su propio archivo y ninguna sobrescribe a otra
+      - valor: archivo
+        descripcion: La voz se corta de una grabación existente de la persona.
+        decisiones:
+          - "Cada frase se corta en la pausa entre palabras y se comprueba transcribiéndola; los titubeos se sacan sin agregar palabras"
+        invariantes:
+          - "Solo se usan frases que la persona dijo; lo que no dijo va como texto en pantalla"
+        conformidad:
+          - id: VC-V02
+            titulo: Solo lo que dijo
+            dado: un guion con una frase que no está en la grabación
+            cuando: se arma la voz
+            entonces: falla y nombra la frase
+      - valor: ambas
+        descripcion: Archivo para el color de época y frases grabadas para lo que se entiende mal.
+        invariantes:
+          - "Cada frase dice de qué fuente sale y lleva la limpieza de esa fuente"
+        conformidad:
+          - id: VC-V03
+            titulo: Limpieza por fuente
+            dado: una voz armada con frases del archivo y frases grabadas
+            cuando: se arma la voz
+            entonces: cada frase lleva la cadena de limpieza de su fuente y nombra su archivo de origen
+
+  - id: formato
+    pregunta: ¿En qué formato de imagen se ve el video?
+    por_defecto: cine
+    opciones:
+      - valor: cine
+        descripcion: 2.39:1 con franjas negras; los subtítulos y capítulos van sobre la franja negra (no sobre la imagen) y encima de ella en el orden de capas.
+        invariantes:
+          - "Ningún texto ni lámina queda tapado por una franja"
+        conformidad:
+          - id: VC-F01
+            titulo: Láminas enteras
+            cuando: un plano es una pantalla o una lámina
+            entonces: se achica para caber entera entre las franjas
+      - valor: completo
+        descripcion: 16:9 a pantalla completa.
+      - valor: vertical
+        descripcion: 9:16 para celulares.
+        invariantes:
+          - "Los textos quedan dentro de la zona segura que no tapan los botones de la aplicación"
+          - "La resolución se escribe con el alto mayor que el ancho"
+        conformidad:
+          - id: VC-F02
+            titulo: Textos en zona segura
+            dado: un subtítulo o gráfico en formato vertical
+            cuando: se revisa su posición
+            entonces: queda dentro de la zona segura ({{zona_segura_vertical}}), fuera de la franja de botones de la aplicación
+
+  - id: estructura
+    pregunta: ¿Cómo se ordena el relato?
+    ayuda: Si el encargo trae preguntas, los capítulos muestran que se respondieron.
+    por_defecto: capitulos
+    opciones:
+      - valor: capitulos
+        descripcion: Gancho, un capítulo rotulado por idea o pregunta del encargo, y cierre.
+        invariantes:
+          - "Cada pregunta del encargo tiene su capítulo y una frase de la voz que la responde"
+        conformidad:
+          - id: VC-E01
+            titulo: Encargo respondido
+            cuando: se revisa el guion contra el encargo literal del brief
+            entonces: cada pregunta del encargo tiene su capítulo y su respuesta
+      - valor: continuo
+        descripcion: Un solo relato sin rótulos de capítulo (los avisos obligatorios, como el de IA, igual van).
+
+  - id: musica
+    pregunta: ¿Lleva música?
+    por_defecto: bajo_la_voz
+    opciones:
+      - valor: bajo_la_voz
+        descripcion: Música que baja sola cuando habla la voz y sube en las pausas.
+        decisiones:
+          - "La música se compacta en sus partes por estructura (no se corta en medio de una frase musical) y se baja con compresión con la voz como llave"
+          - "La música tiene una envolvente escrita: {{musica_fondo_db}} dB bajo la voz y {{musica_pico_db}} dB solo en las pausas importantes; además se agacha con la voz como llave"
+          - "Donde la voz es débil o lleva un efecto, la música baja aún más (un valle) en vez de subir la voz hasta distorsionarla"
+          - "La música se elige por la emoción del brief y se valida escuchándola con la persona: para inspirar funciona la tonalidad mayor y brillante (guitarra acústica, piano pop); lo épico o el piano grave y lento pueden leerse melancólicos"
+          - "El trozo de la música se elige con notas marcadas en los cortes (flujo espectral) y con energía que crece hacia el cierre"
+        conformidad:
+          - id: VC-S01
+            titulo: Picos solo en las pausas
+            dado: un pico de la música en la envolvente
+            cuando: se compara con las palabras de la voz
+            entonces: cae entero en una pausa y termina antes de la palabra siguiente
+      - valor: sin_musica
+        descripcion: Solo voz y ambiente.
+
+  - id: efectos_de_voz
+    pregunta: ¿La voz lleva efectos además de la limpieza?
+    ayuda: Bien usados marcan las ideas clave; en todo el video cansan y quitan claridad.
+    por_defecto: puntuales
+    opciones:
+      - valor: puntuales
+        descripcion: Eco en las ideas clave y, si aporta, una frase con sonido de época (radio antigua) para el pasado.
+        decisiones:
+          - "El eco son copias que se apagan de la última palabra, solo en el aire que queda después: se apaga antes de la palabra siguiente"
+          - "La radio antigua va en una sola frase que habla del pasado o del problema, con la música casi fuera; entra suave y sale de golpe en el giro del relato"
+        invariantes:
+          - "Ningún efecto queda encima de la palabra siguiente ni de una palabra débil"
+        conformidad:
+          - id: VC-S02
+            titulo: Eco en el aire
+            dado: un eco de una idea clave
+            cuando: se revisa contra las palabras de la voz
+            entonces: empieza después de la palabra y se apaga antes de la siguiente
+      - valor: ninguno
+        descripcion: Solo la voz limpia de locutor.
+
+  - id: protagonista
+    pregunta: ¿Aparece una persona en pantalla?
+    ayuda: Un testimonio puede contarse solo con su voz; una pieza de marca suele tener una estrella con su consentimiento.
+    por_defecto: sin_personas
+    opciones:
+      - valor: sin_personas
+        descripcion: Nadie aparece; la persona está en su voz y en su trabajo.
+        invariantes:
+          - "Ningún plano muestra personas reconocibles"
+        conformidad:
+          - id: VC-R01
+            titulo: Sin personas
+            dado: un material donde aparece una persona reconocible, aunque haya dado su consentimiento
+            cuando: se prepara la imagen
+            entonces: se descarta o se recorta antes del montaje
+      - valor: con_protagonista
+        descripcion: Una estrella con su consentimiento; los textos nunca le tapan la cara.
+        decisiones:
+          - "La cara se detecta {{deteccion_cara}} y se sigue a la misma persona: gana la detección más cercana a la anterior, y {{falso_positivo_cara}} se descarta"
+          - "La cabeza (pelo a mentón) es la cara detectada agrandada según {{cabeza_desde_cara}}; la caja de un texto es el rectángulo de sus píxeles visibles"
+          - "Si un texto choca con la cabeza se reencuadra la toma (zoom y foco), no se mueve la marca"
+        invariantes:
+          - "Ningún texto ni caja queda a menos de {{aire_cara_px}} px de la cabeza de la estrella en ningún cuadro"
+        conformidad:
+          - id: VC-R02
+            titulo: Cara despejada
+            dado: un cuadro donde un texto o su caja queda a menos de {{aire_cara_px}} px de la cabeza de la estrella
+            cuando: pasa la puerta de calidad
+            entonces: falla y dice el segundo y el texto
+
+  - id: imagen_aerea
+    pregunta: ¿El video lleva tomas de dron?
+    por_defecto: si
+    opciones:
+      - valor: si
+        descripcion: Tomas aéreas propias, siempre en movimiento.
+        decisiones:
+          - "Los trozos se eligen midiendo el movimiento de la imagen segundo a segundo (flujo óptico): solo vuelo parejo, sin el dron detenido ni giros bruscos"
+          - "Un desenfoque de movimiento leve (mezclar 3 cuadros) hace el vuelo más fluido, como cámara de cine"
+          - "El encuadre de una toma más alta que el formato se elige por plano y, si la cámara se inclina, sigue el horizonte o el fondo con fotogramas clave"
+          - "El paisaje se corrige a un look luminoso y con vida; el cielo claro se baja con un degradado para que los textos se lean"
+        invariantes:
+          - "En pantalla el dron nunca se ve detenido"
+        conformidad:
+          - id: VC-D01
+            titulo: Vuelo siempre en movimiento
+            dado: un tramo de dron con un segundo cuyo movimiento medido está bajo el mínimo
+            cuando: se elige el material
+            entonces: el tramo se cambia por otro segundo de vuelo parejo
+      - valor: no
+        descripcion: Sin tomas aéreas.
+
+  - id: publicacion
+    pregunta: ¿Dónde se entrega el video?
+    por_defecto: plataforma_video
+    opciones:
+      - valor: plataforma_video
+        descripcion: Una plataforma de video (por ejemplo YouTube), primero no listado.
+        decisiones:
+          - "Se sube primero no listado, con la declaración de contenido alterado o generado con IA de la plataforma, y la persona decide cuándo hacerlo público"
+          - "Se sube la versión que pasó la puerta de calidad, el mismo archivo; si se corrigió algo, el número de versión cambia y se dice por qué"
+        conformidad:
+          - id: VC-P01
+            titulo: Archivo para la plataforma
+            cuando: se prepara la subida
+            entonces: el archivo cumple {{archivo_plataforma}} y {{sonoridad}} LUFS
+      - valor: archivo
+        descripcion: Un archivo para entregar o proyectar.
+
+pasos:
+  - id: descubrir
+    accion: Entrevistar a la persona con las preguntas del brief, de a una, con una respuesta sugerida y espacio para la suya; nunca responder por ella
+    produce: el brief con el encargo literal, propósito, público, sentimiento, referentes, antirreferentes, duración y límites
+    verifica: [VC-C01, VC-C02]
+  - id: frase-eje
+    accion: Proponer la frase eje con las palabras de la persona y pedir su aprobación
+    produce: una idea central que decide qué entra y qué se corta
+    verifica: [VC-C03]
+  - id: guion
+    accion: Escribir el guion literario con gancho, desarrollo y cierre, y contar las palabras, como se dicen, contra {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto, sin contar la aceleración
+    produce: un texto que cabe en la duración y que la persona aprueba frase por frase
+    verifica: [VC-C04, VC-C05]
+  - id: direccion
+    accion: Escribir las notas de dirección del guion, momento por momento, con el mapa mental del director, y pedir su aprobación
+    produce: la intención de cada momento, que el guion técnico, la voz, el montaje y la música siguen
+    verifica: [VC-C18, VC-C19, VC-C20]
+  - id: guion-tecnico
+    accion: Escribir el guion técnico con qué se oye, qué se ve (plano, ángulo, movimiento) y qué texto aparece en cada momento, y la lista de planos que faltan
+    produce: la pauta de rodaje y montaje, aprobada antes de grabar
+    verifica: [VC-C06]
+  - id: grabar-voz
+    accion: Reunir la voz por frase según su fuente (grabada con la guía de lectura, o cortada del archivo), una frase a la vez
+    produce: tomas originales que nunca se modifican
+    verifica: [VC-C07]
+  - id: elegir-tomas
+    accion: Medir cada toma (ruido de fondo, saturación, palabras por minuto, pausas, entonación, transcripción) y recomendar la mejor; la persona escucha y decide
+    produce: una toma elegida por frase con su porqué
+    verifica: [VC-C08]
+  - id: imagen
+    accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento
+    produce: el material de imagen listo para el montaje
+    verifica: [VC-C09, VC-C21]
+  - id: pulso
+    si: {musica: bajo_la_voz}
+    accion: Medir los acentos de la música elegida (golpes, entradas de sección, silencio y clímax) y alinear su silencio y su clímax con los giros del relato
+    produce: la lista de acentos donde pueden caer los cortes
+    verifica: [VC-M04]
+  - id: costuras
+    accion: Medir una vez las costuras de cada fuente ya editada (cambios de escena) y guardarlas con el montaje
+    produce: el mapa de tomas de cada fuente
+    verifica: [VC-M02]
+  - id: montar
+    accion: Escribir el montaje como datos versionados y generar la imagen desde él, con la voz como columna, los cortes en sus pausas o acentos y {{fundido}}
+    produce: un proyecto de edición que se regenera igual cada vez y nunca sobrescribe uno anterior
+    verifica: [VC-C10, VC-M01, VC-M02, VC-M03, VC-M04, VC-M05, VC-M06]
+  - id: color-y-sonido
+    accion: Aplicar un look de color único y la cadena de diálogo (corte de graves, limpieza de ruido, presencia, de-esser, compresión) y nivelar a {{sonoridad}} LUFS
+    produce: imagen y sonido coherentes de principio a fin
+    verifica: [VC-C11]
+  - id: textos
+    accion: Poner gráficos, subtítulos y, si los lleva, capítulos, con la tipografía de la identidad y sincronizados con la voz
+    produce: textos legibles que dicen lo mismo que la voz en el momento en que lo dice
+    verifica: [VC-C12, VC-C13]
+  - id: control-de-calidad
+    accion: Renderizar con tope de memoria y pasar la puerta de calidad (diálogo, continuidad, destellos, audio, subtítulos, formato, duración); cada problema se corrige con una prueba
+    produce: un borrador que cumple la pauta
+    verifica: [VC-C14, VC-C15, VC-C16, VC-Q01, VC-Q02, VC-Q03, VC-Q04, VC-Q05, VC-Q06]
+  - id: revisar-y-entregar
+    accion: Mostrar el borrador a la persona, registrar sus cambios y entregar solo con su visto bueno
+    produce: el video final aprobado
+    verifica: [VC-C17]
+  - id: efectos-puntuales
+    si: {efectos_de_voz: puntuales}
+    accion: Poner el eco en las ideas clave y, si aporta, la frase de época, con la música casi fuera ahí
+    produce: ideas clave que se quedan y una voz que sigue clara
+    verifica: [VC-S02]
+  - id: musica-envolvente
+    si: {musica: bajo_la_voz}
+    accion: Escribir la envolvente de la música con su fondo, sus picos en las pausas y sus valles donde la voz es débil
+    produce: una música que acompaña sin tapar
+    verifica: [VC-S01]
+  - id: sin-personas
+    si: {protagonista: sin_personas}
+    accion: Revisar cada material y descartar o recortar lo que muestra personas
+    produce: un montaje sin personas reconocibles
+    verifica: [VC-R01]
+  - id: cara-despejada
+    si: {protagonista: con_protagonista}
+    accion: Seguir la cabeza de la estrella cuadro a cuadro y reencuadrar donde un texto la toque
+    produce: textos que nunca tapan la cara
+    verifica: [VC-R02]
+  - id: dron
+    si: {imagen_aerea: si}
+    accion: Elegir los trozos de vuelo midiendo el movimiento, encuadrar cada plano y darle un look luminoso
+    produce: un vuelo fluido y con vida
+    verifica: [VC-D01]
+  - id: subir
+    si: {publicacion: plataforma_video}
+    accion: Preparar el archivo para la plataforma y subirlo no listado con la declaración de IA; la persona lo hace público
+    produce: el enlace no listado para revisar y compartir
+    verifica: [VC-P01]
+  - id: voz-grabada
+    si: {voz: grabada}
+    accion: Grabar cada frase con micrófono cercano, cardioide y cuenta regresiva audible
+    produce: tomas limpias y comparables
+    verifica: [VC-V01]
+  - id: voz-archivo
+    si: {voz: archivo}
+    accion: Cortar cada frase de la grabación en la pausa entre palabras y comprobarla transcribiéndola
+    produce: frases reales sin palabras agregadas
+    verifica: [VC-V02]
+  - id: voz-ambas
+    si: {voz: ambas}
+    accion: Marcar en cada frase su fuente y aplicarle la limpieza de esa fuente antes de mezclar
+    produce: una voz pareja aunque venga de grabaciones distintas
+    verifica: [VC-V03]
+  - id: formato-vertical
+    si: {formato: vertical}
+    accion: Ubicar subtítulos y gráficos dentro de la zona segura del formato vertical
+    produce: textos que no tapan los botones de la aplicación
+    verifica: [VC-F02]
+  - id: formato-cine
+    si: {formato: cine}
+    accion: Poner las franjas 2.39:1 en una pista sobre la imagen y los textos encima de ellas
+    produce: el formato de cine sin textos ni láminas tapados
+    verifica: [VC-F01]
+  - id: capitulos
+    si: {estructura: capitulos}
+    accion: Rotular un capítulo por pregunta o idea del encargo
+    produce: un video que muestra que respondió lo que se pidió
+    verifica: [VC-E01]
+
+ficha:
+  nombre: Producción de video con calidad de cine
+  objetivo_operativo:
+    problema: >
+      Un video corto pedido por alguien (un testimonio, un mensaje institucional, una pieza de marca) suele salir
+      improvisado: se graba antes de saber qué se quiere decir, la voz se entiende mal, el texto no cabe en la duración,
+      los subtítulos no se alcanzan a leer y nadie revisa el volumen ni el formato. Rehacerlo cuesta más que hacerlo bien.
+    usuarios: >
+      La persona dueña del video, que cuenta su historia y decide; quien lo produce con ayuda de IA; y quien lo encargó,
+      que necesita que responda lo que pidió.
+    criterio_de_exito: >
+      El brief, la frase eje, el guion y el guion técnico están aprobados por la persona; el render cumple la pauta de
+      producción; cada pregunta del encargo tiene su respuesta; y la persona aprueba el borrador final.
+  objetivo_tecnologico:
+    arquitectura: >
+      El brief, el guion literario y el guion técnico son documentos versionados en el proyecto. La línea de tiempo se
+      genera desde archivos de configuración (frases con su toma, planos, gráficos) con un comando que no sobrescribe;
+      los originales (tomas, material de archivo) nunca se modifican. Un control de calidad mide el render (sonoridad,
+      pico real, subtítulos, formato, duración) contra la pauta y falla si algo no cumple. Los renders pesados corren
+      con tope de memoria.
+    decisiones:
+      - "Capa por capa: no se graba sin guion técnico aprobado, ni se monta sin tomas elegidas, ni se entrega sin control de calidad"
+      - "La IA pregunta de a una pregunta, siempre con una respuesta sugerida, y la persona la acepta, la cambia o la reemplaza"
+      - "Se pregunta por el efecto (qué debe sentir y hacer quien lo ve) y por referentes y antirreferentes, no por la técnica"
+      - "Las tomas se eligen con mediciones, y la persona escucha la comparación antes de decidir"
+      - "Cada defecto encontrado en un borrador se registra con una prueba que impide que vuelva"
+      - "Las marcas ajenas que sirven de referencia (una plataforma, una película) inspiran el estilo pero nunca aparecen: ni su logo, ni su sonido, ni su nombre en pantalla"
+      - "Brief, preguntas 1 a 4, de a una: ¿quién lo pidió y qué dijo exactamente?; ¿para quién es y dónde lo van a ver?; cuando termine, ¿qué quieres que sienta y que haga quien lo vio?; ¿a qué quieres que se parezca, y a qué no?"
+      - "Brief, preguntas 5 a 8, de a una: ¿qué historia o dato real tuyo lo demuestra?; ¿qué es lo único que no puede faltar y qué no se puede decir?; ¿cómo quieres sonar?; ¿qué frase te gustaría que recordaran?"
+      - "Antipatrón: preguntar por la técnica (formato, música, efectos) antes de entender el efecto que se busca"
+      - "Antipatrón: escribir el guion antes de tener el encargo literal y la frase eje; se termina rehaciendo"
+      - "Antipatrón: aceptar la primera respuesta; se repregunta con un porqué o con dos interpretaciones opuestas para que la persona elija la suya"
+      - "Antipatrón: varias preguntas en un mensaje; se responde la última y se pierden las demás"
+      - "Antipatrón: opciones sin una recomendada, o una recomendación sin alternativas"
+      - "Antipatrón: parafrasear a la persona en vez de usar sus palabras; la voz y el guion llevan sus giros"
+      - "Antipatrón: copiar la marca del referente (logo, sonido, nombre) en vez de su lenguaje (formato, ritmo, color, tipografía)"
+      - "Antipatrón: pedirle a la persona que decida sin oír ni ver; se le muestran comparaciones (antes y después, tomas lado a lado) para que decida con los sentidos"
+      - "Antipatrón: grabar, renderizar o pulir una capa mientras la anterior sigue abierta"
+      - "Mapa del director 1/4: cada momento tiene una intención (qué siente quien lo ve, una sola emoción) y abre o responde una pregunta; la curiosidad tira del relato, no el contexto"
+      - "Mapa del director 2/4: mostrar, no decir; si la voz lo dice, la imagen lo prueba, lo contrasta o lo vuelve concreto, nunca lo repite en texto"
+      - "Mapa del director 3/4: un lenguaje visual único (un motivo visual, una paleta, los mismos movimientos de cámara) y cada corte con una razón: una acción, una mirada o un sonido"
+      - "Mapa del director 4/4: alternar tensión y respiro; un silencio antes de lo importante; el clímax de la música cae en la frase eje; lo que no sirve a la frase eje se corta aunque guste"
+      - "El director da contexto, no control: cada capa recibe la intención y el porqué, y la persona dueña del video tiene la última palabra"
+      - "La apertura es de uno de estos tipos: espectáculo, contradicción, lo que está en juego, misterio o personaje; nunca contexto ni presentación"
+      - "Dos relojes con una sola conversión: el guion, la voz y el montaje se escriben en segundos de la voz original; lo que se mide en el render (acentos de la música, puerta de calidad, fundidos, segundos que se le reportan a la persona) va en segundos del video, que es la voz original dividida por la aceleración"
+      - "Una toma se corta en el silencio que sigue a la última sílaba, nunca antes; si una palabra quedó débil en la toma, se realza solo esa palabra con rampas cortas y se le despeja el sonido alrededor"
+      - "La voz de locutor es la toma limpia con una ecualización de presencia fija aprobada por la persona; los efectos son puntuales"
+      - "Cortar al ritmo no autoriza a romper una toma: si el corte se mueve a un acento, el tramo siguiente de la misma toma se mueve con él y la retoma donde quedó"
+      - "El montaje es un archivo de datos versionado; una prueba sin videos ni red lo valida en cada cambio, y el render solo lo lee"
+      - "Las fuentes ya editadas tienen costuras medidas una vez; un tramo cabe en una sola toma y nunca empieza ni termina en un cuadro de otra"
+      - "Un clip generado con IA se revisa cuadro a cuadro en sus bordes: el primero o el último suele ser de otra escena y se salta"
+      - "Un clip generado se estira con remapeo de tiempo (lento al nacer, normal después) e interpolación de movimiento para calzar con la voz, nunca congelando su último cuadro"
+      - "Los textos en pantalla son placas que se materializan con el lenguaje visual del video, con su sonido, y la palabra clave en el color de acento; sobre fondos claros llevan velo, no caja"
+      - "La puerta de calidad corre al final de cada render y lo da por malo si algo falla; cuando la persona encuentra un defecto a ojo u oído, primero se escribe el detector que lo reproduce y recién después se arregla"
+      - "El transcriptor no conoce todas las palabras: un alias de escucha solo se acepta tras comprobar en la energía de la voz que la palabra está completa, y queda escrito con su porqué"
+      - "La sonoridad se lleva a la pauta con la ganancia de la mezcla antes del limitador, no apretando el limitador"
+      - "La sonoridad se mide con el mismo medidor de la pauta (EBU R128 sobre la cadena final) y se ajusta iterando ganancia y limitador; otro medidor puede diferir 2 dB"
+      - "Cada pieza de música declara su sonoridad en el guion (entre -30 y -14 LUFS, puede ir más baja que la pauta) y la pauta la mide contra ese valor"
+      - "Una toma en mano se estabiliza como un gimbal: se siguen puntos del fondo cuadro a cuadro y se estima su movimiento (traslación, giro y escala) descartando los que no calzan a {{ajuste_fondo}}, se suaviza con una gaussiana de {{suavizado_estabilizacion_s}} s y se corrige con una sola transformación acotada para no dejar bordes vacíos, en vez de un estabilizador que pide zoom excesivo"
+      - "Un render pesado corre con tope de memoria y se detiene por su identificador de proceso, nunca por un patrón que pueda matar otros"
+      - "Antipatrón: ajustar los cortes al ritmo moviendo solo el corte; la toma salta hacia adelante o vuelve atrás y la persona lo nota de inmediato"
+      - "Antipatrón: subir la voz hasta distorsionar para que se entienda una palabra; se baja todo lo que la rodea"
+      - "Antipatrón: confiar en que un video ya editado es una sola toma; trae costuras y cuadros negros"
+      - "Antipatrón: cortar en trozos un video ya editado que alterna dos lugares; el montaje va y vuelve entre ellos y se ve como cortes sin razón. Cada lugar sale una vez, en una toma continua, y el relato avanza"
+      - "Antipatrón: dar por bueno un render porque el control de calidad de formato y audio pasó; el diálogo y la continuidad también se miden"
+    invariantes:
+      - "Ninguna palabra de la voz la escribe la IA sin que la persona la diga o la apruebe"
+      - "Nunca se sintetiza ni se clona la voz de la persona; acelerar sin cambiar el tono, hasta {{aceleracion_maxima}}×, no cambia lo que dijo"
+      - "El guion cabe en {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto (contando las palabras como se dicen) antes de grabar"
+      - "La voz, los subtítulos y los textos en pantalla van en {{idioma}}"
+      - "Ninguna toma ni material original se modifica, se borra ni se sobrescribe"
+      - "No aparecen caras, nombres ni datos de terceros sin su consentimiento, ni credenciales en pantalla"
+      - "El render dura como máximo {{duracion_s}} s a {{resolucion}} y {{cuadros_por_segundo}} cuadros por segundo"
+      - "El audio se entrega a {{sonoridad}} LUFS ±1 con pico real hasta {{pico_real}}"
+      - "Cada subtítulo cumple {{caracteres_por_linea}} caracteres por línea, {{lineas_subtitulo}} líneas, {{caracteres_por_segundo}} caracteres por segundo, {{duracion_subtitulo}} en pantalla y {{separacion_subtitulos}} con el siguiente"
+      - "Un render que no cumple la pauta nunca se entrega"
+      - "Cada momento del guion técnico tiene una intención escrita en las notas de dirección"
+      - "Ningún texto en pantalla repite literalmente lo que dice la voz, salvo la frase eje y los subtítulos"
+      - "El video tiene un motivo visual que aparece al inicio, se repite y cierra"
+      - "La imagen generada con IA solo cubre planos que no se pueden grabar, sin personas, y el video lo declara en pantalla"
+      - "Cada palabra del guion se oye completa en el render: la transcripción la encuentra con al menos {{palabra_dicha}} (secuencia de letras) y no como un comienzo cortado"
+      - "Ningún tramo salta ni vuelve atrás dentro de la misma toma, ni muestra un cuadro de otra toma en sus bordes"
+      - "Una toma que ya salió no vuelve después de otra"
+      - "Ningún tramo pide a su fuente más de lo que dura; la imagen nunca se congela más de {{congelado_maximo}}"
+      - "No hay cuadros negros fuera de los fundidos ni cambios de plano fuera de los cortes y transiciones del montaje"
+      - "No hay más de {{destellos_por_segundo}} destellos por segundo"
+      - "Ninguna toma en mano tiembla más de {{temblor_maximo}} una vez estabilizada"
+      - "Se publica o entrega solo el archivo que pasó la puerta de calidad, o su copia escalada para la plataforma hecha desde ese mismo archivo sin cambiar la imagen ni el audio"
+
+conformidad:
+  - id: VC-C01
+    titulo: Brief completo
+    cuando: se valida el brief
+    entonces: tiene el encargo literal, propósito, público, qué debe sentir y hacer quien lo ve, referentes, antirreferentes, la historia o dato real, lo que no puede faltar, el tono, la frase que quiere que recuerden, duración, dónde se verá y qué no puede decir, aprobado por la persona
+  - id: VC-C02
+    titulo: Sin respuestas inventadas
+    dado: una respuesta del brief que la persona no dio ni aprobó
+    cuando: se revisa el registro de la entrevista
+    entonces: la respuesta se marca pendiente y no se usa
+  - id: VC-C03
+    titulo: Frase eje aprobada
+    cuando: se valida la frase eje, antes de escribir el guion
+    entonces: tiene una frase eje en palabras de la persona, aprobada por ella
+  - id: VC-C04
+    titulo: El guion cabe
+    dado: un guion con más palabras de las que caben en la duración al ritmo fijado
+    cuando: se valida el guion
+    entonces: falla y dice cuántas palabras sobran
+  - id: VC-C05
+    titulo: Gancho al inicio
+    cuando: se revisa el guion técnico
+    entonces: en {{gancho}} hay una imagen o una frase fuerte, no un logo ni una presentación
+  - id: VC-C06
+    titulo: Guion técnico completo
+    cuando: se valida el guion técnico
+    entonces: cada momento declara su voz (o silencio), su imagen y su texto en pantalla (o que no lleva), y cada plano que falta está en la lista de planos
+  - id: VC-C07
+    titulo: Originales intactos
+    dado: una toma o un material original
+    cuando: se arma, se limpia o se renderiza
+    entonces: el original no cambia y todo resultado se escribe en otro archivo
+  - id: VC-C08
+    titulo: Toma elegida con datos
+    cuando: se elige la toma de una frase
+    entonces: queda registrado su ruido, ritmo, pausas, entonación y transcripción, y la persona la aprobó
+  - id: VC-C09
+    titulo: Sin terceros sin permiso
+    dado: un material con caras, nombres o datos de terceros
+    cuando: se prepara la imagen
+    entonces: se recorta o se descarta antes de entrar al montaje
+  - id: VC-C10
+    titulo: Montaje reproducible
+    cuando: se regenera el proyecto de edición con la misma configuración
+    entonces: sale una versión nueva igual a la anterior y ninguna se sobrescribe
+  - id: VC-C11
+    titulo: Audio en pauta
+    dado: un render con sonoridad fuera de {{sonoridad}} ±1 LUFS o pico real sobre {{pico_real}}
+    cuando: corre el control de calidad
+    entonces: falla y dice el valor medido
+  - id: VC-C12
+    titulo: Subtítulos legibles
+    dado: un subtítulo que no cumple la pauta de líneas, caracteres, velocidad, duración o separación
+    cuando: corre el control de calidad
+    entonces: falla y nombra el subtítulo y la regla
+  - id: VC-C13
+    titulo: Texto sincronizado
+    cuando: un subtítulo o el título de la frase eje dice lo mismo que la voz
+    entonces: aparece en el cuadro en que empieza la primera palabra que dice la voz
+  - id: VC-C14
+    titulo: Formato en pauta
+    dado: un render con otra resolución, otros cuadros por segundo o más largo que {{duracion_s}} s
+    cuando: corre el control de calidad
+    entonces: falla y dice el valor medido
+  - id: VC-C15
+    titulo: Render con tope
+    cuando: se renderiza
+    entonces: el proceso corre con un tope de memoria y sin intercambio a disco, y si lo pasa muere solo él
+  - id: VC-C16
+    titulo: Defecto con prueba
+    dado: un defecto encontrado en un borrador
+    cuando: se corrige
+    entonces: queda una prueba que falla con el defecto y pasa con el arreglo
+  - id: VC-C17
+    titulo: Entrega aprobada
+    cuando: se entrega el video
+    entonces: la persona aprobó el borrador final y el control de calidad pasó sobre ese mismo archivo
+  - id: VC-C18
+    titulo: Intención por momento
+    dado: un momento del guion técnico sin intención en las notas de dirección
+    cuando: se validan las notas de dirección
+    entonces: falla y nombra el momento
+  - id: VC-C19
+    titulo: Mostrar, no decir
+    dado: un texto en pantalla que repite 3 o más palabras seguidas de la voz y no es la frase eje ni un subtítulo
+    cuando: se revisan los gráficos contra el guion
+    entonces: se marca para cambiarlo por algo que lo pruebe o lo concrete
+  - id: VC-C20
+    titulo: Motivo visual que cierra
+    cuando: se revisa el guion técnico
+    entonces: el motivo visual de las notas de dirección aparece en el primer tercio, en el tercio central y en el último tercio
+  - id: VC-C21
+    titulo: IA declarada y sin personas
+    dado: un plano generado con IA
+    cuando: entra al montaje
+    entonces: no muestra personas, cubre un plano que no se podía grabar y el video lleva el rótulo que lo declara
+  - id: VC-M01
+    titulo: Sin saltos ni retrocesos
+    dado: dos tramos adyacentes en la línea de tiempo, de la misma toma, donde el segundo no empieza a {{continuidad}} de donde terminó el primero
+    cuando: corre la prueba del montaje
+    entonces: falla y dice en qué segundo la toma salta o vuelve atrás y cuánto; más de {{otro_plano}} adelante se acepta como otro plano
+  - id: VC-M02
+    titulo: Una toma por tramo
+    dado: un tramo que cruza una costura de su fuente o empieza o termina a menos de {{margen_costura}} de una
+    cuando: corre la prueba del montaje
+    entonces: falla y nombra la costura
+  - id: VC-M03
+    titulo: Fuente que alcanza
+    dado: un tramo que a su velocidad pide más segundos de los que dura su fuente
+    cuando: corre la prueba del montaje
+    entonces: falla y dice cuánto falta, antes de renderizar
+  - id: VC-M04
+    titulo: Cortes en el acento
+    dado: un corte entre dos tramos de material grabado con cámara (no generado ni lámina) a más de {{tolerancia_acento}} de un acento de la música
+    cuando: corre la prueba del montaje y el ritmo de cortes está activo
+    entonces: falla y dice el segundo del corte
+  - id: VC-M06
+    titulo: Sin ida y vuelta
+    dado: una toma (el trozo entre dos costuras; en una grabación sin costuras, cada plano separado por un salto de más de {{otro_plano}}) que vuelve a salir después de un tramo de otra toma
+    cuando: corre la prueba del montaje
+    entonces: falla y dice en qué segundo vuelve y en cuál había salido
+  - id: VC-M05
+    titulo: Sin huecos ni solapes sin razón
+    dado: un tramo que empieza después de que terminó el anterior, o que se solapa con él fuera de una transición declarada
+    cuando: corre la prueba del montaje
+    entonces: falla y dice dónde queda el hueco
+  - id: VC-Q01
+    titulo: Diálogo completo
+    dado: un render donde una palabra del guion falta o se oye a medias (lo oído se parece menos de {{palabra_dicha}}, o es solo el comienzo de la palabra sin su final)
+    cuando: pasa la puerta de calidad
+    entonces: falla y nombra la palabra y la frase
+  - id: VC-Q02
+    titulo: Sin congelados
+    dado: un render con la imagen quieta más de {{congelado_maximo}} fuera de un plano fijo declarado en el montaje
+    cuando: pasa la puerta de calidad
+    entonces: falla y dice desde qué segundo
+  - id: VC-Q03
+    titulo: Sin negros escondidos
+    dado: un render con un cuadro negro (más del 98 % de los píxeles bajo el 10 % de brillo) fuera de los fundidos
+    cuando: pasa la puerta de calidad
+    entonces: falla y dice el segundo
+  - id: VC-Q04
+    titulo: Solo los cortes del montaje
+    dado: un cambio de plano detectado a más de {{tolerancia_corte}} de un corte o una transición del montaje
+    cuando: pasa la puerta de calidad
+    entonces: falla y dice el segundo
+  - id: VC-Q05
+    titulo: Destellos seguros
+    dado: un render con más de {{destellos_por_segundo}} destellos (un par de cambios opuestos entre cuadros seguidos de 0,10 o más del brillo medio en escala de 0 a 1) en cualquier ventana de 1 s
+    cuando: pasa la puerta de calidad
+    entonces: falla y dice el segundo
+  - id: VC-Q06
+    titulo: La puerta cierra
+    dado: un render con cualquier problema de la pauta
+    cuando: termina el comando de render
+    entonces: termina con error y el render no se sube ni se entrega
+
+referencias: []
