@@ -13,13 +13,16 @@
 # cum…»), saltos y retrocesos dentro de la misma toma por ajustar los cortes al ritmo, un cuadro negro escondido en la
 # costura de un video ya editado, el primer cuadro de un clip generado que era de otra escena, fuentes que se acababan
 # antes que su tramo (la imagen se congelaba), un dron que se veía detenido, un paisaje oscuro y la sonoridad fuera de pauta.
+# Ampliado con un método de guion por capas para cualquier video (historia libre, guion técnico marcado por tipo de voz,
+# imaginario visual, factores de retención, momento de autor y plan de rodaje), generalizado de la guía pública
+# «Cómo hacer guiones virales» de Christian Belmont, y con el lenguaje de cámara: tamaños de plano y angulaciones con intención.
 #
 #   qdd blueprint add produccion-audiovisual
 #   qdd blueprint apply produccion-audiovisual
 #   qdd modules approve produccion-audiovisual
 id: produccion-audiovisual
 nombre: Producción audiovisual con calidad de cine
-version: 1.0.0
+version: 2.0.0
 requiere_qdd: 2.8.0
 licencia: MIT
 descripcion: >
@@ -36,6 +39,7 @@ alcance:
   incluye:
     - "Entrevista creativa guiada con la persona dueña del video y su registro como brief aprobado"
     - "Frase eje, arco narrativo y guion literario con presupuesto de palabras para la duración"
+    - "Guion por capas antes de grabar: historia libre, guion técnico marcado por tipo de voz, imaginario visual y revisión de factores de retención"
     - "Guion técnico con lista de planos: imagen, ángulo, movimiento, textos en pantalla y sonido por momento"
     - "Grabación guiada de la voz real, varias tomas por frase, y elección de tomas por ruido, ritmo, pausas, entonación e inteligibilidad"
     - "Imagen: tomas propias (cámara, drone, pantalla) y material de archivo con permiso, recortado sin caras ni datos sin consentimiento"
@@ -64,8 +68,37 @@ vocabulario:
     definicion: Lo que se dice, frase por frase, con las palabras de la persona.
   - termino: guion técnico
     definicion: Por cada momento, qué se oye, qué se ve (plano, ángulo, movimiento) y qué texto aparece; la pauta del rodaje y del montaje.
+  - termino: guion narrativo
+    definicion: >
+      La historia contada de corrido, tal como sale, sin pensar en la edición; la materia de la que sale el guion literario.
   - termino: plano
-    definicion: Una toma continua de imagen; se describe por su tamaño (general, medio, primer plano), ángulo y movimiento.
+    definicion: >
+      Una toma continua de imagen; se describe por su tamaño (detalle, primerísimo primer plano, primer plano, medio,
+      americano, entero, general, gran plano general), su angulación y su movimiento.
+  - termino: angulación
+    definicion: >
+      Desde dónde mira la cámara: cenital, picado (empequeñece), normal (neutro), contrapicado (engrandece), nadir u
+      holandés (inclinado: inquietud). Se elige por lo que debe sentir quien mira, no por costumbre.
+  - termino: marca de voz
+    definicion: >
+      Una marca constante (color o prefijo) en el guion técnico para cada tipo de línea: a cámara, voz en off, otra
+      persona e indicación técnica; deja ver de un vistazo quién habla y qué hay que grabar.
+  - termino: imaginario visual
+    definicion: >
+      Cómo se imagina cada plano antes de grabarlo: bocetos, imágenes de referencia o un video tosco con el teléfono.
+      Basta con que diga qué se busca; no tiene que ser bonito.
+  - termino: factores de retención
+    definicion: >
+      La revisión final del guion antes de grabar: el gancho (abre una pregunta que solo el video responde), la
+      necesidad (por qué verlo ahora) y el llamado a la acción (qué hace quien lo vio al terminar).
+  - termino: bucle abierto
+    definicion: Algo que el inicio promete contar más adelante; tira del relato y el cierre tiene que pagarlo.
+  - termino: momento de autor
+    definicion: >
+      Un momento que no sirve a la retención pero sí a quién cuenta la historia (un guiño, una referencia a su mundo);
+      hace que recuerden a la persona y no solo el video.
+  - termino: plan de rodaje
+    definicion: Los planos del guion técnico ordenados por lugar, día y hora para grabarlos juntos.
   - termino: cobertura
     definicion: Tener de una misma escena planos de distintos tamaños para poder cortar sin saltos.
   - termino: toma
@@ -198,7 +231,7 @@ constantes:
     por_que: pegados, el ojo no nota que cambió el subtítulo
   - id: gancho
     valor: "los primeros 5 s"
-    por_que: es lo que decide si alguien sigue mirando; ahí va la imagen o la frase más fuerte, nunca un logo
+    por_que: es lo que decide si alguien sigue mirando; ahí va la imagen o la frase más fuerte, que abre una pregunta que solo el video responde, nunca un logo
   - id: fundido
     valor: "1 s desde negro al inicio y 1,5 s a negro al final"
     por_que: el lenguaje del cine para abrir y cerrar; sin él el video empieza y termina de golpe
@@ -218,7 +251,7 @@ constantes:
     valor: "1 cuadro"
     por_que: menos de un cuadro de diferencia entre donde quedó la toma y donde sigue no se ve; más ya es un salto
   - id: margen_costura
-    valor: "2 cuadros del video, contados desde la costura hacia dentro del tramo"
+    valor: "2 cuadros del video, medidos desde la costura hacia dentro del tramo (empezar o terminar justo en la costura no basta)"
     por_que: la detección de cambios de escena puede correrse un cuadro; dos de margen asegura que no se cuele uno de otra toma
   - id: tolerancia_corte
     valor: "2 cuadros del video a cada lado"
@@ -231,7 +264,7 @@ constantes:
     por_que: la plataforma recomprime todo; un archivo limpio, etiquetado y en 4K recibe el mejor códec incluso para quien lo ve en 1080p
   - id: temblor_maximo
     valor: "3 px"
-    por_que: una toma en mano con más vaivén se ve amateur; se mide sobre la toma antes de poner textos, o en una región sin texto, nunca sobre el render con textos quemados (el ajuste se ancla en las esquinas del texto y la medida cae a casi cero) y solo con el movimiento del fondo, igual que se estabiliza, porque medir el cuadro completo cuenta también a la persona que camina y al piso por paralaje, y una toma estable sale temblorosa
+    por_que: más vaivén se ve amateur. Se mide sin textos quemados (o en una región sin texto; con ellos la medida cae a casi cero) y solo con el movimiento del fondo, como se estabiliza; el cuadro completo cuenta a quien camina y al piso por paralaje y una toma estable sale temblorosa
   - id: ajuste_fondo
     valor: "1 px"
     por_que: los puntos del fondo calzan con el movimiento de la cámara a menos de un píxel; los que no calzan son la persona que camina o el piso cercano (paralaje) y no se cuentan
@@ -247,6 +280,9 @@ constantes:
   - id: zona_segura_vertical
     valor: "14 % arriba, 35 % abajo y 6 % a los lados"
     por_que: es lo que tapan los botones, el nombre y el texto de los anuncios en los videos verticales de las redes
+  - id: repeticion_planos
+    valor: "3 tramos"
+    por_que: más tramos seguidos con el mismo tamaño y la misma angulación cansan el ojo aunque cambie el lugar
 
 preguntas:
   - id: voz
@@ -307,7 +343,7 @@ preguntas:
         descripcion: 9:16 para celulares.
         invariantes:
           - "Los textos quedan dentro de la zona segura que no tapan los botones de la aplicación"
-          - "La resolución se escribe con el alto mayor que el ancho"
+          - "La resolución se escribe con el alto mayor que el ancho; si {{resolucion}} trae el ancho mayor, se invierte (es el mismo tamaño puesto en vertical)"
         conformidad:
           - id: VC-F02
             titulo: Textos en zona segura
@@ -443,6 +479,36 @@ preguntas:
       - valor: archivo
         descripcion: Un archivo para entregar o proyectar.
 
+  - id: meta
+    pregunta: Además de cumplir el encargo, ¿qué tiene que lograr el video?
+    ayuda: No todo video tiene que ser viral; uno para tu comunidad o para quien lo pidió se guioniza distinto.
+    por_defecto: encargo
+    opciones:
+      - valor: encargo
+        descripcion: Llegar bien a quien lo pidió y a su público; el llamado a la acción es lo que pide el encargo.
+      - valor: alcance
+        descripcion: Que lo vean y lo compartan desconocidos en redes.
+        decisiones:
+          - "El guion abre un bucle en el gancho (una promesa o un giro anunciado) y lo paga en el cierre"
+        invariantes:
+          - "El gancho abre una pregunta que solo el video responde y el cierre pide una sola acción concreta"
+        conformidad:
+          - id: VC-G01
+            titulo: Bucle pagado
+            dado: un guion cuyo inicio promete algo para más adelante
+            cuando: se revisan los factores de retención
+            entonces: el cierre lo cumple, o la revisión falla y nombra la promesa
+      - valor: comunidad
+        descripcion: Fortalecer la relación con quien ya sigue a la persona.
+        invariantes:
+          - "El guion tiene al menos un momento de autor, aprobado por la persona, aunque no sirva a la retención"
+        conformidad:
+          - id: VC-G02
+            titulo: Momento de autor
+            dado: un guion para la comunidad sin ningún momento de autor aprobado por la persona
+            cuando: se revisan los factores de retención
+            entonces: falla y pide marcar uno
+
 pasos:
   - id: descubrir
     accion: Entrevistar a la persona con las preguntas del brief, de a una, con una respuesta sugerida y espacio para la suya; nunca responder por ella
@@ -452,8 +518,12 @@ pasos:
     accion: Proponer la frase eje con las palabras de la persona y pedir su aprobación
     produce: una idea central que decide qué entra y qué se corta
     verifica: [VC-C03]
+  - id: guion-narrativo
+    accion: Pedirle a la persona la historia de corrido, como le sale, o escribirla desde sus respuestas con sus palabras, sin pensar en la edición; primero la historia, después la técnica
+    produce: la historia completa, que al terminar deja algo (un aprendizaje, ganas de compartir o comentar, una emoción) y no solo información
+    verifica: [VC-C22]
   - id: guion
-    accion: Escribir el guion literario con gancho, desarrollo y cierre, y contar las palabras, como se dicen, contra {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto, sin contar la aceleración
+    accion: Escribir desde el guion narrativo el guion literario con gancho, desarrollo y cierre, y contar las palabras, como se dicen, contra {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto, sin contar la aceleración
     produce: un texto que cabe en la duración y que la persona aprueba frase por frase
     verifica: [VC-C04, VC-C05]
   - id: direccion
@@ -461,9 +531,17 @@ pasos:
     produce: la intención de cada momento, que el guion técnico, la voz, el montaje y la música siguen
     verifica: [VC-C18, VC-C19, VC-C20]
   - id: guion-tecnico
-    accion: Escribir el guion técnico con qué se oye, qué se ve (plano, ángulo, movimiento) y qué texto aparece en cada momento, y la lista de planos que faltan
-    produce: la pauta de rodaje y montaje, aprobada antes de grabar
+    accion: Escribir el guion técnico por bloques con lugar y modo de cámara; sobre cada línea su plano (tamaño, angulación, movimiento) y su marca de voz, bajo cada escena su efecto y sonido, los textos pensados dentro del plano y la lista de planos que faltan
+    produce: la edición decidida en papel, antes de grabar
     verifica: [VC-C06]
+  - id: imaginario-visual
+    accion: Hacer el imaginario visual de los planos con voz en off o más producción (bocetos, imágenes de referencia o un video tosco con el teléfono); los planos a cámara pueden quedar a la improvisación
+    produce: una imagen suficiente de cada plano clave para saber qué se busca el día de grabar
+    verifica: [VC-C23]
+  - id: retencion
+    accion: Revisar los factores de retención del guion (gancho, necesidad, llamado a la acción) según la meta del video, ajustar la estructura y las frases, y pedir la aprobación antes de grabar
+    produce: un guion que engancha, justifica su minuto y termina pidiendo una acción
+    verifica: [VC-C05, VC-C24]
   - id: grabar-voz
     accion: Reunir la voz por frase según su fuente (grabada con la guía de lectura, o cortada del archivo), una frase a la vez
     produce: tomas originales que nunca se modifican
@@ -473,7 +551,7 @@ pasos:
     produce: una toma elegida por frase con su porqué
     verifica: [VC-C08]
   - id: imagen
-    accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento
+    accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento; con más de un lugar o día de grabación, primero el plan de rodaje
     produce: el material de imagen listo para el montaje
     verifica: [VC-C09, VC-C21]
   - id: pulso
@@ -488,7 +566,7 @@ pasos:
   - id: montar
     accion: Escribir el montaje como datos versionados y generar la imagen desde él, con la voz como columna, los cortes en sus pausas o acentos y {{fundido}}
     produce: un proyecto de edición que se regenera igual cada vez y nunca sobrescribe uno anterior
-    verifica: [VC-C10, VC-M01, VC-M02, VC-M03, VC-M04, VC-M05, VC-M06]
+    verifica: [VC-C10, VC-C25, VC-M01, VC-M02, VC-M03, VC-M04, VC-M05, VC-M06]
   - id: color-y-sonido
     accion: Aplicar un look de color único y la cadena de diálogo (corte de graves, limpieza de ruido, presencia, de-esser, compresión) y nivelar a {{sonoridad}} LUFS
     produce: imagen y sonido coherentes de principio a fin
@@ -560,6 +638,16 @@ pasos:
     accion: Poner las franjas 2.39:1 en una pista sobre la imagen y los textos encima de ellas
     produce: el formato de cine sin textos ni láminas tapados
     verifica: [VC-F01]
+  - id: bucle
+    si: {meta: alcance}
+    accion: Abrir en el gancho una promesa o un giro anunciado y pagarlo en el cierre, con un solo llamado a la acción
+    produce: un relato que tira hasta el final
+    verifica: [VC-G01]
+  - id: momento-de-autor
+    si: {meta: comunidad}
+    accion: Marcar con la persona al menos un momento de autor (un guiño, una referencia a su mundo) que se queda aunque no sirva a la retención
+    produce: un video que deja a la persona, no solo el tema
+    verifica: [VC-G02]
   - id: capitulos
     si: {estructura: capitulos}
     accion: Rotular un capítulo por pregunta o idea del encargo
@@ -593,8 +681,9 @@ ficha:
       - "Las tomas se eligen con mediciones, y la persona escucha la comparación antes de decidir"
       - "Cada defecto encontrado en un borrador se registra con una prueba que impide que vuelva"
       - "Las marcas ajenas que sirven de referencia (una plataforma, una película) inspiran el estilo pero nunca aparecen: ni su logo, ni su sonido, ni su nombre en pantalla"
-      - "Brief, preguntas 1 a 4, de a una: ¿quién lo pidió y qué dijo exactamente?; ¿para quién es y dónde lo van a ver?; cuando termine, ¿qué quieres que sienta y que haga quien lo vio?; ¿a qué quieres que se parezca, y a qué no?"
-      - "Brief, preguntas 5 a 8, de a una: ¿qué historia o dato real tuyo lo demuestra?; ¿qué es lo único que no puede faltar y qué no se puede decir?; ¿cómo quieres sonar?; ¿qué frase te gustaría que recordaran?"
+      - "Brief, preguntas 1 a 3, de a una: ¿quién lo pidió y qué dijo exactamente?; ¿para qué existe este video?; ¿para quién es, dónde lo van a ver y cuánto debe durar?"
+      - "Brief, preguntas 4 a 6, de a una: cuando termine, ¿qué quieres que sienta y que haga quien lo vio?; ¿a qué quieres que se parezca, y a qué no?; ¿qué historia o dato real tuyo lo demuestra?"
+      - "Brief, preguntas 7 a 9, de a una: ¿qué es lo único que no puede faltar y qué no se puede decir?; ¿cómo quieres sonar?; ¿qué frase te gustaría que recordaran?"
       - "Antipatrón: preguntar por la técnica (formato, música, efectos) antes de entender el efecto que se busca"
       - "Antipatrón: escribir el guion antes de tener el encargo literal y la frase eje; se termina rehaciendo"
       - "Antipatrón: aceptar la primera respuesta; se repregunta con un porqué o con dos interpretaciones opuestas para que la persona elija la suya"
@@ -609,8 +698,13 @@ ficha:
       - "Mapa del director 3/4: un lenguaje visual único (un motivo visual, una paleta, los mismos movimientos de cámara) y cada corte con una razón: una acción, una mirada o un sonido"
       - "Mapa del director 4/4: alternar tensión y respiro; un silencio antes de lo importante; el clímax de la música cae en la frase eje; lo que no sirve a la frase eje se corta aunque guste"
       - "El director da contexto, no control: cada capa recibe la intención y el porqué, y la persona dueña del video tiene la última palabra"
+      - "La creatividad se concentra en el guion: grabar y montar ejecutan lo decidido en papel, y lo que se improvisa (un plano a cámara, un momento de autor) se marca como tal"
+      - "La angulación sigue la intención: holandés para la duda o el olvido, contrapicado para lo que se engrandece, picado para lo que se empequeñece; y la escala de planos varía para que el ojo no se canse"
+      - "Antipatrón: información sin emoción; si al terminar el video no queda nada que sentir, aprender o compartir, el guion narrativo no está"
+      - "Antipatrón: escribir el guion pensando en efectos antes de tener la historia"
       - "La apertura es de uno de estos tipos: espectáculo, contradicción, lo que está en juego, misterio o personaje; nunca contexto ni presentación"
-      - "Dos relojes con una sola conversión: el guion, la voz y el montaje se escriben en segundos de la voz original; lo que se mide en el render (acentos de la música, puerta de calidad, fundidos, segundos que se le reportan a la persona) va en segundos del video, que es la voz original dividida por la aceleración"
+      - "Dos relojes con una sola conversión: el guion, la voz y el montaje se escriben en segundos de la voz original"
+      - "Lo que se mide en el render (acentos de la música, puerta de calidad, fundidos, segundos que se le reportan a la persona) va en segundos del video: la voz original dividida por la aceleración"
       - "Una toma se corta en el silencio que sigue a la última sílaba, nunca antes; si una palabra quedó débil en la toma, se realza solo esa palabra con rampas cortas y se le despeja el sonido alrededor"
       - "La voz de locutor es la toma limpia con una ecualización de presencia fija aprobada por la persona; los efectos son puntuales"
       - "Cortar al ritmo no autoriza a romper una toma: si el corte se mueve a un acento, el tramo siguiente de la misma toma se mueve con él y la retoma donde quedó"
@@ -624,7 +718,8 @@ ficha:
       - "La sonoridad se lleva a la pauta con la ganancia de la mezcla antes del limitador, no apretando el limitador"
       - "La sonoridad se mide con el mismo medidor de la pauta (EBU R128 sobre la cadena final) y se ajusta iterando ganancia y limitador; otro medidor puede diferir 2 dB"
       - "Cada pieza de música declara su sonoridad en el guion (entre -30 y -14 LUFS, puede ir más baja que la pauta) y la pauta la mide contra ese valor"
-      - "Una toma en mano se estabiliza como un gimbal: se siguen puntos del fondo cuadro a cuadro y se estima su movimiento (traslación, giro y escala) descartando los que no calzan a {{ajuste_fondo}}, se suaviza con una gaussiana de {{suavizado_estabilizacion_s}} s y se corrige con una sola transformación acotada para no dejar bordes vacíos, en vez de un estabilizador que pide zoom excesivo"
+      - "Una toma en mano se estabiliza como un gimbal: se siguen puntos del fondo cuadro a cuadro y se estima su movimiento (traslación, giro y escala) descartando los que no calzan a {{ajuste_fondo}}"
+      - "El movimiento estimado se suaviza con una gaussiana de {{suavizado_estabilizacion_s}} s y se corrige con una sola transformación acotada para no dejar bordes vacíos, en vez de un estabilizador que pide zoom excesivo"
       - "Un render pesado corre con tope de memoria y se detiene por su identificador de proceso, nunca por un patrón que pueda matar otros"
       - "Antipatrón: ajustar los cortes al ritmo moviendo solo el corte; la toma salta hacia adelante o vuelve atrás y la persona lo nota de inmediato"
       - "Antipatrón: subir la voz hasta distorsionar para que se entienda una palabra; se baja todo lo que la rodea"
@@ -637,13 +732,15 @@ ficha:
       - "El guion cabe en {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto (contando las palabras como se dicen) antes de grabar"
       - "La voz, los subtítulos y los textos en pantalla van en {{idioma}}"
       - "Ninguna toma ni material original se modifica, se borra ni se sobrescribe"
-      - "No aparecen caras, nombres ni datos de terceros sin su consentimiento, ni credenciales en pantalla"
+      - "No aparecen nombres ni datos de terceros sin su consentimiento, ni credenciales en pantalla; las caras siguen la opción de protagonista (sin personas: nadie reconocible, aunque consienta)"
       - "El render dura como máximo {{duracion_s}} s a {{resolucion}} y {{cuadros_por_segundo}} cuadros por segundo"
       - "El audio se entrega a {{sonoridad}} LUFS ±1 con pico real hasta {{pico_real}}"
       - "Cada subtítulo cumple {{caracteres_por_linea}} caracteres por línea, {{lineas_subtitulo}} líneas, {{caracteres_por_segundo}} caracteres por segundo, {{duracion_subtitulo}} en pantalla y {{separacion_subtitulos}} con el siguiente"
       - "Un render que no cumple la pauta nunca se entrega"
       - "Cada momento del guion técnico tiene una intención escrita en las notas de dirección"
-      - "Ningún texto en pantalla repite literalmente lo que dice la voz, salvo la frase eje y los subtítulos"
+      - "Cada momento del guion técnico declara su plano (tamaño y angulación) y quién habla con su marca de voz, o que es silencio"
+      - "Nunca hay más de {{repeticion_planos}} seguidos con el mismo tamaño y la misma angulación"
+      - "Ningún texto en pantalla repite literalmente lo que dice la voz, salvo la frase eje, los subtítulos y los rótulos de capítulo"
       - "El video tiene un motivo visual que aparece al inicio, se repite y cierra"
       - "La imagen generada con IA solo cubre planos que no se pueden grabar, sin personas, y el video lo declara en pantalla"
       - "Cada palabra del guion se oye completa en el render: la transcripción la encuentra con al menos {{palabra_dicha}} (secuencia de letras) y no como un comienzo cortado"
@@ -677,7 +774,7 @@ conformidad:
   - id: VC-C05
     titulo: Gancho al inicio
     cuando: se revisa el guion técnico
-    entonces: en {{gancho}} hay una imagen o una frase fuerte, no un logo ni una presentación
+    entonces: en {{gancho}} hay una imagen o una frase fuerte que abre una pregunta, no un logo ni una presentación
   - id: VC-C06
     titulo: Guion técnico completo
     cuando: se valida el guion técnico
@@ -739,7 +836,7 @@ conformidad:
     entonces: falla y nombra el momento
   - id: VC-C19
     titulo: Mostrar, no decir
-    dado: un texto en pantalla que repite 3 o más palabras seguidas de la voz y no es la frase eje ni un subtítulo
+    dado: un texto en pantalla que repite 3 o más palabras seguidas de la voz y no es la frase eje, un subtítulo ni un rótulo de capítulo
     cuando: se revisan los gráficos contra el guion
     entonces: se marca para cambiarlo por algo que lo pruebe o lo concrete
   - id: VC-C20
@@ -751,6 +848,23 @@ conformidad:
     dado: un plano generado con IA
     cuando: entra al montaje
     entonces: no muestra personas, cubre un plano que no se podía grabar y el video lleva el rótulo que lo declara
+  - id: VC-C22
+    titulo: La historia antes que la técnica
+    cuando: se valida el guion literario
+    entonces: existe el guion narrativo del que sale y dice qué deja al terminar (aprendizaje, ganas de compartir o una emoción)
+  - id: VC-C23
+    titulo: Imaginario de los planos clave
+    cuando: se valida el guion técnico, antes de grabar
+    entonces: cada plano con voz en off o con más producción tiene su imaginario visual o la persona aprobó improvisarlo
+  - id: VC-C24
+    titulo: Factores de retención revisados
+    cuando: se aprueba el guion antes de grabar
+    entonces: están escritos el gancho y la pregunta que abre, la necesidad (por qué verlo ahora) y el llamado a la acción, y la persona los aprobó
+  - id: VC-C25
+    titulo: Variedad de planos
+    dado: más de {{repeticion_planos}} seguidos con el mismo tamaño de plano y la misma angulación
+    cuando: corre la prueba del montaje
+    entonces: falla y nombra los tramos
   - id: VC-M01
     titulo: Sin saltos ni retrocesos
     dado: dos tramos adyacentes en la línea de tiempo, de la misma toma, donde el segundo no empieza a {{continuidad}} de donde terminó el primero
@@ -758,7 +872,7 @@ conformidad:
     entonces: falla y dice en qué segundo la toma salta o vuelve atrás y cuánto; más de {{otro_plano}} adelante se acepta como otro plano
   - id: VC-M02
     titulo: Una toma por tramo
-    dado: un tramo que cruza una costura de su fuente o empieza o termina a menos de {{margen_costura}} de una
+    dado: un tramo que cruza una costura de su fuente, o cuyo inicio o fin queda más cerca de una costura que el margen ({{margen_costura}})
     cuando: corre la prueba del montaje
     entonces: falla y nombra la costura
   - id: VC-M03
@@ -769,7 +883,7 @@ conformidad:
   - id: VC-M04
     titulo: Cortes en el acento
     dado: un corte entre dos tramos de material grabado con cámara (no generado ni lámina) a más de {{tolerancia_acento}} de un acento de la música
-    cuando: corre la prueba del montaje y el ritmo de cortes está activo
+    cuando: corre la prueba del montaje con cortes al ritmo de la música (respuesta {{ritmo_cortes}}; con «no» la regla no aplica)
     entonces: falla y dice el segundo del corte
   - id: VC-M06
     titulo: Sin ida y vuelta
