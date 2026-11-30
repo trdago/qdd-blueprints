@@ -22,7 +22,7 @@
 #   qdd modules approve produccion-audiovisual
 id: produccion-audiovisual
 nombre: Producción audiovisual con calidad de cine
-version: 2.0.0
+version: 3.0.0
 requiere_qdd: 2.8.0
 licencia: MIT
 descripcion: >
@@ -41,9 +41,9 @@ alcance:
     - "Frase eje, arco narrativo y guion literario con presupuesto de palabras para la duración"
     - "Guion por capas antes de grabar: historia libre, guion técnico marcado por tipo de voz, imaginario visual y revisión de factores de retención"
     - "Guion técnico con lista de planos: imagen, ángulo, movimiento, textos en pantalla y sonido por momento"
-    - "Grabación guiada de la voz real, varias tomas por frase, y elección de tomas por ruido, ritmo, pausas, entonación e inteligibilidad"
+    - "Grabación guiada de la voz real cuando el video la lleva, varias tomas por frase, y elección de tomas por ruido, ritmo, pausas, entonación e inteligibilidad"
     - "Imagen: tomas propias (cámara, drone, pantalla) y material de archivo con permiso, recortado sin caras ni datos sin consentimiento"
-    - "Montaje sincronizado con la voz, color con un look único, mezcla de diálogo y música, gráficos y subtítulos"
+    - "Montaje sincronizado con la voz (o, sin voz, con la música), color con un look único, mezcla de diálogo y música, gráficos y subtítulos"
     - "Control de calidad automático con la pauta de producción y revisión humana del borrador antes de entregar"
     - "Diseño de sonido: voz de locutor y, cuando el video los lleva, eco en las ideas clave, efectos de época y música con picos en las pausas"
     - "Montaje al ritmo de la música sin romper la continuidad de las tomas, validado por una prueba determinista"
@@ -159,6 +159,12 @@ parametros:
     tipo: numero
     por_defecto: "1.10"
     ejemplos: ["1.00", "1.08", "1.15"]
+  - id: tolerancia_ritmo
+    pregunta: ¿Cuánto más rápida que las demás puede sonar una frase, en sílabas por segundo de voz activa?
+    ayuda: El oído compara el ritmo de cada frase con el resto; pasado este margen se nota que esa parte se aceleró.
+    tipo: texto
+    por_defecto: "10 %"
+    ejemplos: ["5 %", "10 %", "15 %"]
   - id: sonoridad
     pregunta: ¿A qué sonoridad integrada, en LUFS, se entrega el audio?
     ayuda: -16 para redes y compilados; -23 para televisión (EBU R128); -27 para cine en casa (diálogo).
@@ -235,6 +241,24 @@ constantes:
   - id: fundido
     valor: "1 s desde negro al inicio y 1,5 s a negro al final"
     por_que: el lenguaje del cine para abrir y cerrar; sin él el video empieza y termina de golpe
+  - id: brillo_de_negro
+    valor: "el 10 % de brillo"
+    por_que: bajo eso un píxel se ve negro en una pantalla común; un cuadro así fuera de un fundido se lee como un corte fallado
+  - id: respiro_maximo
+    valor: "0,15 s"
+    por_que: un silencio así de corto es un respiro dentro de la palabra o entre sílabas, no una pausa; contarlo como pausa haría parecer más rápida una frase dicha con soltura
+  - id: pausa_minima
+    valor: "0,3 s"
+    por_que: con menos aire entre dos frases se oyen pegadas, como si la segunda interrumpiera a la primera
+  - id: holgura_eco
+    valor: "0,4 s"
+    por_que: el eco suena en el aire que deja su frase, con la cola de su última sílaba; más separado se oye como un sonido suelto
+  - id: roce_de_pico
+    valor: "0,25 s"
+    por_que: es lo que dura la cola de la última sílaba; un pico de música que entra ahí no tapa ninguna palabra
+  - id: ventana_de_capitulo
+    valor: "desde 0,3 s antes hasta 0,1 s después"
+    por_que: el título de un capítulo se lee como la pregunta que la frase responde; si llega después, la voz ya contestó sin pregunta
   - id: congelado_maximo
     valor: "0,3 s"
     por_que: una imagen quieta más larga se lee como un error de reproducción, no como una pausa
@@ -287,7 +311,7 @@ constantes:
 preguntas:
   - id: voz
     pregunta: ¿De dónde sale la voz del video?
-    ayuda: Una voz grabada para el video se entiende mejor; el archivo (un webinar, una entrevista) es más espontáneo pero suele sonar mal.
+    ayuda: Una voz grabada para el video se entiende mejor; el archivo (un webinar, una entrevista) es más espontáneo pero suele sonar mal. Sin voz, la música y el texto en pantalla cuentan la historia.
     por_defecto: grabada
     opciones:
       - valor: grabada
@@ -323,6 +347,21 @@ preguntas:
             dado: una voz armada con frases del archivo y frases grabadas
             cuando: se arma la voz
             entonces: cada frase lleva la cadena de limpieza de su fuente y nombra su archivo de origen
+      - valor: sin_voz
+        descripcion: No hay voz; la música y el texto en pantalla cuentan la historia (un reel de anuncio, por ejemplo).
+        decisiones:
+          - "El guion literario es el texto en pantalla: pocas palabras por lámina, que aparecen en los acentos de la música"
+          - "La música es la única pista: no lleva envolvente bajo la voz; los textos aparecen en sus acentos, y los cortes también si se respondió que sí a cortar al ritmo de la música"
+        invariantes:
+          - "Cada texto en pantalla queda visible, entero, al menos lo que tarda en leerse a {{caracteres_por_segundo}} caracteres por segundo"
+          - "Grabar, elegir y limpiar la voz no aplica; el guion se mide en caracteres de texto en pantalla (con espacios, como un subtítulo), no en palabras dichas"
+          - "Sin voz el video lleva música: con «sin_musica» no queda pista que lleve el ritmo, y la pregunta de la música se vuelve a hacer"
+        conformidad:
+          - id: VC-V04
+            titulo: Texto que se alcanza a leer
+            dado: un texto en pantalla de un video sin voz
+            cuando: corre la prueba del montaje
+            entonces: queda visible entero al menos su largo en caracteres dividido por {{caracteres_por_segundo}}, o falla y nombra el texto
 
   - id: formato
     pregunta: ¿En qué formato de imagen se ve el video?
@@ -387,7 +426,7 @@ preguntas:
             cuando: se compara con las palabras de la voz
             entonces: cae entero en una pausa y termina antes de la palabra siguiente
       - valor: sin_musica
-        descripcion: Solo voz y ambiente.
+        descripcion: Solo voz y ambiente; no se puede elegir con voz=sin_voz (sin voz, la música es la única pista).
 
   - id: efectos_de_voz
     pregunta: ¿La voz lleva efectos además de la limpieza?
@@ -534,6 +573,10 @@ pasos:
     accion: Escribir el guion técnico por bloques con lugar y modo de cámara; sobre cada línea su plano (tamaño, angulación, movimiento) y su marca de voz, bajo cada escena su efecto y sonido, los textos pensados dentro del plano y la lista de planos que faltan
     produce: la edición decidida en papel, antes de grabar
     verifica: [VC-C06]
+  - id: linea-de-tiempo
+    accion: Fijar la línea de tiempo maestra en un solo archivo de datos versionado, en segundos de la voz original (sin voz, de la música), con el segundo exacto de entrada y salida de cada frase, corte, texto en pantalla, eco, pico o valle de la música y efecto y, con voz, la ventana de cada frase (desde donde entra hasta donde entra la siguiente menos {{pausa_minima}}, y la última hasta la duración menos esa pausa; y sus segundos máximos de habla, que son el largo de la ventana con las pausas internas incluidas); la voz, el montaje, los textos y la mezcla leen de ahí
+    produce: una línea de tiempo que se revisa sin abrir videos y que dice cuánto puede durar cada frase antes de grabarla
+    verifica: [VC-C26]
   - id: imaginario-visual
     accion: Hacer el imaginario visual de los planos con voz en off o más producción (bocetos, imágenes de referencia o un video tosco con el teléfono); los planos a cámara pueden quedar a la improvisación
     produce: una imagen suficiente de cada plano clave para saber qué se busca el día de grabar
@@ -543,13 +586,15 @@ pasos:
     produce: un guion que engancha, justifica su minuto y termina pidiendo una acción
     verifica: [VC-C05, VC-C24]
   - id: grabar-voz
-    accion: Reunir la voz por frase según su fuente (grabada con la guía de lectura, o cortada del archivo), una frase a la vez
+    si: {voz: [grabada, archivo, ambas]}
+    accion: Reunir la voz por frase según su fuente (grabada con la guía de lectura y la ventana de su frase en la línea de tiempo, o cortada del archivo), una frase a la vez
     produce: tomas originales que nunca se modifican
     verifica: [VC-C07]
   - id: elegir-tomas
-    accion: Medir cada toma (ruido de fondo, saturación, palabras por minuto, pausas, entonación, transcripción) y recomendar la mejor; la persona escucha y decide
+    si: {voz: [grabada, archivo, ambas]}
+    accion: Medir cada toma apenas llega (ruido de fondo, saturación, sílabas por segundo de voz activa, pausas, entonación, transcripción y si cabe en su ventana) y recomendar la mejor; la persona escucha y decide
     produce: una toma elegida por frase con su porqué
-    verifica: [VC-C08]
+    verifica: [VC-C08, VC-C27, VC-C28]
   - id: imagen
     accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento; con más de un lugar o día de grabación, primero el plan de rodaje
     produce: el material de imagen listo para el montaje
@@ -564,15 +609,15 @@ pasos:
     produce: el mapa de tomas de cada fuente
     verifica: [VC-M02]
   - id: montar
-    accion: Escribir el montaje como datos versionados y generar la imagen desde él, con la voz como columna, los cortes en sus pausas o acentos y {{fundido}}
+    accion: Escribir el montaje como datos versionados y generar la imagen desde él, con la voz (o, sin voz, la música) como columna, los cortes en sus pausas o acentos y {{fundido}}
     produce: un proyecto de edición que se regenera igual cada vez y nunca sobrescribe uno anterior
     verifica: [VC-C10, VC-C25, VC-M01, VC-M02, VC-M03, VC-M04, VC-M05, VC-M06]
   - id: color-y-sonido
-    accion: Aplicar un look de color único y la cadena de diálogo (corte de graves, limpieza de ruido, presencia, de-esser, compresión) y nivelar a {{sonoridad}} LUFS
+    accion: Aplicar un look de color único y, si hay voz, la cadena de diálogo (corte de graves, limpieza de ruido, presencia, de-esser, compresión) y nivelar a {{sonoridad}} LUFS
     produce: imagen y sonido coherentes de principio a fin
     verifica: [VC-C11]
   - id: textos
-    accion: Poner gráficos, subtítulos y, si los lleva, capítulos, con la tipografía de la identidad y sincronizados con la voz
+    accion: Poner gráficos, subtítulos y, si los lleva, capítulos, con la tipografía de la identidad y sincronizados con la voz o, sin voz, con los acentos de la música
     produce: textos legibles que dicen lo mismo que la voz en el momento en que lo dice
     verifica: [VC-C12, VC-C13]
   - id: control-de-calidad
@@ -613,6 +658,11 @@ pasos:
     accion: Preparar el archivo para la plataforma y subirlo no listado con la declaración de IA; la persona lo hace público
     produce: el enlace no listado para revisar y compartir
     verifica: [VC-P01]
+  - id: texto-sin-voz
+    si: {voz: sin_voz}
+    accion: Contar los caracteres del texto en pantalla, con espacios, contra {{duracion_s}} s menos los fundidos a {{caracteres_por_segundo}} por segundo y fijar en qué acento de la música aparece cada texto y hasta cuándo queda
+    produce: un texto que se alcanza a leer entero, al ritmo de la música
+    verifica: [VC-C04, VC-V04]
   - id: voz-grabada
     si: {voz: grabada}
     accion: Grabar cada frase con micrófono cercano, cardioide y cuenta regresiva audible
@@ -703,7 +753,9 @@ ficha:
       - "Antipatrón: información sin emoción; si al terminar el video no queda nada que sentir, aprender o compartir, el guion narrativo no está"
       - "Antipatrón: escribir el guion pensando en efectos antes de tener la historia"
       - "La apertura es de uno de estos tipos: espectáculo, contradicción, lo que está en juego, misterio o personaje; nunca contexto ni presentación"
-      - "Dos relojes con una sola conversión: el guion, la voz y el montaje se escriben en segundos de la voz original"
+      - "Dos relojes con una sola conversión: el guion, la voz y el montaje se escriben en segundos de la voz original. Cada toma se acelera a su ritmo al armar la voz maestra (la maestra ya la trae así); después todo pasa al video con una sola aceleración global"
+      - "Lo que se percibe manda: el ritmo de la voz se mide en sílabas por segundo de voz activa (sin las pausas de más de {{respiro_maximo}}) y no por el factor de aceleración; las sílabas se cuentan como se dicen dentro de cada palabra (una sigla, letra por letra; dos vocales fuertes juntas o una débil con tilde, dos sílabas) sin unir vocales entre palabras, y el ritmo de referencia es la mediana de las demás frases, sin la que se mide"
+      - "Abrir espacio en la línea de tiempo corre junto todo lo que viene después (voz, cortes, textos, ecos, música y efectos) y cada corte vuelve a su acento; lo que va antes no se toca"
       - "Lo que se mide en el render (acentos de la música, puerta de calidad, fundidos, segundos que se le reportan a la persona) va en segundos del video: la voz original dividida por la aceleración"
       - "Una toma se corta en el silencio que sigue a la última sílaba, nunca antes; si una palabra quedó débil en la toma, se realza solo esa palabra con rampas cortas y se le despeja el sonido alrededor"
       - "La voz de locutor es la toma limpia con una ecualización de presencia fija aprobada por la persona; los efectos son puntuales"
@@ -729,8 +781,10 @@ ficha:
     invariantes:
       - "Ninguna palabra de la voz la escribe la IA sin que la persona la diga o la apruebe"
       - "Nunca se sintetiza ni se clona la voz de la persona; acelerar sin cambiar el tono, hasta {{aceleracion_maxima}}×, no cambia lo que dijo"
-      - "El guion cabe en {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto (contando las palabras como se dicen) antes de grabar"
+      - "El guion cabe en {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto (contando las palabras como se dicen) antes de grabar; sin voz, el texto en pantalla cabe a {{caracteres_por_segundo}} caracteres por segundo"
       - "La voz, los subtítulos y los textos en pantalla van en {{idioma}}"
+      - "Cada frase, corte, texto en pantalla, eco, cambio de la música y efecto tiene su segundo exacto de entrada y salida en una sola línea de tiempo maestra; ninguno lleva un tiempo escrito por su cuenta"
+      - "Ninguna frase suena más de {{tolerancia_ritmo}} más rápida que la mediana de las demás, en sílabas por segundo de voz activa: cada toma se acelera (o no) lo justo para sonar a ese ritmo, sin pasar {{aceleracion_maxima}}×, y si así no cabe en su ventana se mueve la línea de tiempo o se cambia el texto, nunca se apura esa frase por sobre la tolerancia"
       - "Ninguna toma ni material original se modifica, se borra ni se sobrescribe"
       - "No aparecen nombres ni datos de terceros sin su consentimiento, ni credenciales en pantalla; las caras siguen la opción de protagonista (sin personas: nadie reconocible, aunque consienta)"
       - "El render dura como máximo {{duracion_s}} s a {{resolucion}} y {{cuadros_por_segundo}} cuadros por segundo"
@@ -743,7 +797,7 @@ ficha:
       - "Ningún texto en pantalla repite literalmente lo que dice la voz, salvo la frase eje, los subtítulos y los rótulos de capítulo"
       - "El video tiene un motivo visual que aparece al inicio, se repite y cierra"
       - "La imagen generada con IA solo cubre planos que no se pueden grabar, sin personas, y el video lo declara en pantalla"
-      - "Cada palabra del guion se oye completa en el render: la transcripción la encuentra con al menos {{palabra_dicha}} (secuencia de letras) y no como un comienzo cortado"
+      - "Con voz, cada palabra del guion se oye completa en el render: la transcripción la encuentra con al menos {{palabra_dicha}} (secuencia de letras) y no como un comienzo cortado"
       - "Ningún tramo salta ni vuelve atrás dentro de la misma toma, ni muestra un cuadro de otra toma en sus bordes"
       - "Una toma que ya salió no vuelve después de otra"
       - "Ningún tramo pide a su fuente más de lo que dura; la imagen nunca se congela más de {{congelado_maximo}}"
@@ -768,9 +822,9 @@ conformidad:
     entonces: tiene una frase eje en palabras de la persona, aprobada por ella
   - id: VC-C04
     titulo: El guion cabe
-    dado: un guion con más palabras de las que caben en la duración al ritmo fijado
+    dado: un guion con más palabras de las que caben en la duración al ritmo fijado (sin voz, más caracteres de texto en pantalla de los que se leen)
     cuando: se valida el guion
-    entonces: falla y dice cuántas palabras sobran
+    entonces: falla y dice cuántas palabras sobran (sin voz, cuántos caracteres)
   - id: VC-C05
     titulo: Gancho al inicio
     cuando: se revisa el guion técnico
@@ -865,6 +919,21 @@ conformidad:
     dado: más de {{repeticion_planos}} seguidos con el mismo tamaño de plano y la misma angulación
     cuando: corre la prueba del montaje
     entonces: falla y nombra los tramos
+  - id: VC-C26
+    titulo: Línea de tiempo sin descuadres
+    dado: una línea de tiempo con dos frases (sin voz, dos textos en pantalla) que se montan, algo que pasa del final, un eco cuyo final se separa más de {{holgura_eco}} del final de su frase (el eco suena en el aire que deja su frase y se apaga antes de la siguiente), un pico de música que tapa más de {{roce_de_pico}} de una frase, o un capítulo que no entra en {{ventana_de_capitulo}} de la frase que lo responde (las tolerancias se miden en segundos de la maestra)
+    cuando: corre la prueba de la línea de tiempo
+    entonces: falla y dice qué se descuadra y en qué segundos del video
+  - id: VC-C27
+    titulo: Ritmo parejo
+    dado: un video con voz y una frase que suena más de {{tolerancia_ritmo}} más rápida que la mediana de las demás (por ejemplo, porque se aceleró para caber en su espacio)
+    cuando: corre la prueba de la línea de tiempo
+    entonces: falla, nombra la frase y dice sus sílabas por segundo y las de las demás
+  - id: VC-C28
+    titulo: Cada frase se graba con su ventana
+    dado: un video con voz grabada y una frase que se va a grabar o regrabar
+    cuando: se prepara la guía de lectura y cuando llega la toma
+    entonces: la guía dice desde y hasta qué segundo va la frase y cuántos segundos de habla caben a su ritmo, y la toma que no cabe se avisa al llegar, antes de grabar la siguiente
   - id: VC-M01
     titulo: Sin saltos ni retrocesos
     dado: dos tramos adyacentes en la línea de tiempo, de la misma toma, donde el segundo no empieza a {{continuidad}} de donde terminó el primero
@@ -883,7 +952,7 @@ conformidad:
   - id: VC-M04
     titulo: Cortes en el acento
     dado: un corte entre dos tramos de material grabado con cámara (no generado ni lámina) a más de {{tolerancia_acento}} de un acento de la música
-    cuando: corre la prueba del montaje con cortes al ritmo de la música (respuesta {{ritmo_cortes}}; con «no» la regla no aplica)
+    cuando: corre la prueba del montaje y se respondió que sí a cortar al ritmo de la música (con «no», la regla no aplica)
     entonces: falla y dice el segundo del corte
   - id: VC-M06
     titulo: Sin ida y vuelta
@@ -907,7 +976,7 @@ conformidad:
     entonces: falla y dice desde qué segundo
   - id: VC-Q03
     titulo: Sin negros escondidos
-    dado: un render con un cuadro negro (más del 98 % de los píxeles bajo el 10 % de brillo) fuera de los fundidos
+    dado: un render con un cuadro negro (más del 98 % de los píxeles bajo {{brillo_de_negro}}) fuera de los fundidos
     cuando: pasa la puerta de calidad
     entonces: falla y dice el segundo
   - id: VC-Q04
