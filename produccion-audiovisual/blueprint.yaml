@@ -16,17 +16,23 @@
 # Ampliado con un método de guion por capas para cualquier video (historia libre, guion técnico marcado por tipo de voz,
 # imaginario visual, factores de retención, momento de autor y plan de rodaje), generalizado de la guía pública
 # «Cómo hacer guiones virales» de Christian Belmont, y con el lenguaje de cámara: tamaños de plano y angulaciones con intención.
+# Ampliado con la edición de una clase de venta de 10 minutos grabada con pantalla y cámara (dos tomas completas, una
+# base y parches de la otra) y con lo que la persona encontró al revisarla: focos en las láminas que parecían al azar, el
+# cursor encima de la lámina, la persona sola en pantalla mientras leía, la cabeza cortada, un desenfoque de fondo agresivo
+# y en escalones, un golpe de saturación en cada corte, la música encima de la voz por una ganancia mal convertida,
+# respiraciones y muletillas, una errata en una lámina y un QR que tapaba lo que había debajo; y con la segunda pantalla
+# que se sincroniza con el audio y la ecualización de voz por equilibrio frecuencial.
 #
 #   qdd blueprint add produccion-audiovisual
 #   qdd blueprint apply produccion-audiovisual
 #   qdd modules approve produccion-audiovisual
 id: produccion-audiovisual
 nombre: Producción audiovisual con calidad de cine
-version: 2.0.0
+version: 3.0.0
 requiere_qdd: 2.8.0
 licencia: MIT
 descripcion: >
-  Un video corto se produce por capas y cada capa se aprueba antes de pasar a la siguiente: la entrevista creativa
+  Un video (un testimonio de un minuto o una clase grabada de diez) se produce por capas y cada capa se aprueba antes de pasar a la siguiente: la entrevista creativa
   (propósito, público, qué debe sentir y hacer quien lo ve, referentes y antirreferentes), la frase eje, el guion
   literario, el guion técnico (qué se oye, qué se ve y qué texto aparece en cada momento), la grabación de la voz real
   con tomas elegidas por datos, la imagen, el montaje, el color, el sonido, los textos y el control de calidad con una
@@ -41,14 +47,18 @@ alcance:
     - "Frase eje, arco narrativo y guion literario con presupuesto de palabras para la duración"
     - "Guion por capas antes de grabar: historia libre, guion técnico marcado por tipo de voz, imaginario visual y revisión de factores de retención"
     - "Guion técnico con lista de planos: imagen, ángulo, movimiento, textos en pantalla y sonido por momento"
-    - "Grabación guiada de la voz real, varias tomas por frase, y elección de tomas por ruido, ritmo, pausas, entonación e inteligibilidad"
+    - "Grabación guiada de la voz real cuando el video la lleva, varias tomas por frase, y elección de tomas por ruido, ritmo, pausas, entonación e inteligibilidad"
     - "Imagen: tomas propias (cámara, drone, pantalla) y material de archivo con permiso, recortado sin caras ni datos sin consentimiento"
-    - "Montaje sincronizado con la voz, color con un look único, mezcla de diálogo y música, gráficos y subtítulos"
+    - "Montaje sincronizado con la voz (o, sin voz, con la música), color con un look único, mezcla de diálogo y música, gráficos y subtítulos"
     - "Control de calidad automático con la pauta de producción y revisión humana del borrador antes de entregar"
     - "Diseño de sonido: voz de locutor y, cuando el video los lleva, eco en las ideas clave, efectos de época y música con picos en las pausas"
     - "Montaje al ritmo de la música sin romper la continuidad de las tomas, validado por una prueba determinista"
     - "Puerta de calidad sobre el render: diálogo completo, continuidad (congelados, negros, cortes, saltos), destellos, audio y formato"
     - "Preparación del archivo de entrega y, si se publica en una plataforma de video, la subida no listada con el visto bueno de la persona"
+    - "Edición de una presentación grabada (clase, webinar, video de venta): toma base con parches, láminas con focos guiados por la voz, persona a cámara con fondo desenfocado y luz pareja"
+    - "Limpieza de la voz sin mover ningún tiempo: respiraciones y muletillas elegidas por la persona, cortes sin golpes"
+    - "Segunda pantalla: un sitio en el celular sincronizado con el audio y su QR dentro del video sin tapar nada"
+    - "Grabación con software de captura (pantalla y cámara) con ajustes manuales, cuando la persona graba sola"
   excluye:
     - "Voces sintéticas o clonadas y personas generadas por IA"
     - "La compra de licencias de música o material de archivo"
@@ -135,13 +145,38 @@ vocabulario:
     definicion: Cuadros iguales seguidos; pasa cuando un tramo pide más de lo que dura su fuente o se detiene la cámara.
   - termino: destello
     definicion: Un cambio brusco de brillo en toda la imagen; muchos seguidos pueden provocar crisis fotosensibles.
+  - termino: toma base
+    definicion: La grabación completa que da la mayor parte del video; las demás tomas solo la parchan.
+  - termino: parche
+    definicion: Un trozo de otra toma que reemplaza uno de la base donde la persona dijo algo equivocado; lleva escrito su motivo.
+  - termino: lámina
+    definicion: Una diapositiva de la presentación tal como se vio en la captura de pantalla.
+  - termino: placa limpia
+    definicion: La imagen de una lámina sin el cursor ni nada que se mueva, armada con varios cuadros de esa lámina; reemplaza a la captura mientras solo cambia el cursor.
+  - termino: elemento de la lámina
+    definicion: Una unidad que se lee sola (una tarjeta, una columna, un título con su texto); es lo que un foco encuadra entero.
+  - termino: plano compartido
+    definicion: La lámina y la persona lado a lado, cada una en su panel.
+  - termino: tarjeta de capítulo
+    definicion: Una pantalla breve con el nombre de una parte del video; la voz calla y la música sube.
+  - termino: rótulo
+    definicion: El nombre y el cargo de la persona en pantalla cuando se presenta.
+  - termino: muletilla
+    definicion: Un sonido de relleno («eh», «em») sin significado; el transcriptor no lo escribe.
+  - termino: segunda pantalla
+    definicion: Un sitio que se abre en el celular con un QR y muestra, en su segundo exacto, lo que complementa al video.
+  - termino: huella de audio
+    definicion: El resumen del audio del video con el que la segunda pantalla reconoce en qué segundo va; cambia con cualquier cambio del audio.
+  - termino: anticipación
+    definicion: Atrasar un poco la señal respecto de lo que mide un compresor, para que reaccione antes de que llegue el sonido.
 
 parametros:
   - id: duracion_s
     pregunta: ¿Cuántos segundos puede durar el video como máximo?
+    ayuda: Un testimonio o un reel dura 30 a 90 s; una clase o un video de venta editado desde una grabación puede durar 10 minutos (600 s).
     tipo: numero
     por_defecto: "60"
-    ejemplos: ["30", "60", "90"]
+    ejemplos: ["30", "60", "90", "600"]
   - id: idioma
     pregunta: ¿En qué idioma y variante habla el video?
     tipo: texto
@@ -155,10 +190,16 @@ parametros:
     ejemplos: ["130", "140", "150"]
   - id: aceleracion_maxima
     pregunta: ¿Cuánto se puede acelerar la voz sin cambiar su tono, como máximo?
-    ayuda: Con un estirador de tiempo que conserva tono y formantes, hasta 1,10× no se nota; desde 1,15× suena apurado.
+    ayuda: Con un estirador de tiempo que conserva tono y formantes, hasta 1,10× no se nota; desde 1,15× suena apurado. Con 1,00 la voz no se acelera y los segundos del video son los de la voz.
     tipo: numero
     por_defecto: "1.10"
     ejemplos: ["1.00", "1.08", "1.15"]
+  - id: tolerancia_ritmo
+    pregunta: ¿Cuánto más rápida que las demás puede sonar una frase, en sílabas por segundo de voz activa?
+    ayuda: El oído compara el ritmo de cada frase con el resto; pasado este margen se nota que esa parte se aceleró.
+    tipo: texto
+    por_defecto: "10 %"
+    ejemplos: ["5 %", "10 %", "15 %"]
   - id: sonoridad
     pregunta: ¿A qué sonoridad integrada, en LUFS, se entrega el audio?
     ayuda: -16 para redes y compilados; -23 para televisión (EBU R128); -27 para cine en casa (diálogo).
@@ -209,6 +250,18 @@ parametros:
     tipo: numero
     por_defecto: "1"
     ejemplos: ["0.5", "1", "2"]
+  - id: desenfoque_fondo
+    pregunta: ¿Cuánto se desenfoca el fondo de una toma a cámara, como máximo (sigma gaussiano en píxeles a 1080p)?
+    ayuda: 0 lo deja como está; 16 separa a la persona del fondo sin que se note el efecto; 40 se siente agresivo y artificial en una webcam.
+    tipo: numero
+    por_defecto: "16"
+    ejemplos: ["0", "16", "25"]
+  - id: caracteres_por_segundo
+    pregunta: ¿A cuántos caracteres por segundo, como máximo, se leen los subtítulos y los textos en pantalla?
+    ayuda: 17 es la velocidad de lectura de un público adulto (guía de Netflix) y obliga a condensar si la persona habla rápido; 20 deja subtítulos textuales para una voz rápida (una clase o un video de venta de 10 minutos) y sigue siendo legible como subtítulo opcional.
+    tipo: numero
+    por_defecto: "17"
+    ejemplos: ["15", "17", "20"]
 
 constantes:
   - id: pico_real
@@ -220,9 +273,6 @@ constantes:
   - id: lineas_subtitulo
     valor: "2"
     por_que: tres líneas tapan la imagen y no se leen a tiempo
-  - id: caracteres_por_segundo
-    valor: "17"
-    por_que: velocidad de lectura para público adulto de la guía de Netflix
   - id: duracion_subtitulo
     valor: "entre 0,83 s y 7 s"
     por_que: menos no se alcanza a leer; más se relee y distrae
@@ -233,8 +283,59 @@ constantes:
     valor: "los primeros 5 s"
     por_que: es lo que decide si alguien sigue mirando; ahí va la imagen o la frase más fuerte, que abre una pregunta que solo el video responde, nunca un logo
   - id: fundido
-    valor: "1 s desde negro al inicio y 1,5 s a negro al final"
+    valor: "1 s desde negro al inicio (con la publicación en redes, no: el primer cuadro es el gancho) y 1,5 s a negro al final"
     por_que: el lenguaje del cine para abrir y cerrar; sin él el video empieza y termina de golpe
+  - id: brillo_de_negro
+    valor: "el 10 % de brillo (luma, en escala de 0 a 1)"
+    por_que: bajo eso un píxel se ve negro en una pantalla común; un cuadro así fuera de un fundido se lee como un corte fallado
+  - id: respiro_maximo
+    valor: "0,15 s"
+    por_que: un silencio así de corto es un respiro dentro de la palabra o entre sílabas, no una pausa; contarlo como pausa haría parecer más rápida una frase dicha con soltura
+  - id: anticipacion_compresor
+    valor: "20 ms"
+    por_que: tras un silencio el compresor tarda en reaccionar y el comienzo de la frase sale con toda la ganancia, como un golpe de saturación; atrasar la señal respecto de lo que mide el compresor lo deja listo antes de la primera sílaba
+  - id: tope_de_memoria
+    valor: "lo que deja libre la sesión gráfica (en una máquina de 16 GB, 10 GB)"
+    por_que: un render sin tope llenó la memoria y botó la sesión gráfica con todo lo abierto; con tope muere solo el render
+  - id: rampa_musica
+    valor: "0,8 s"
+    por_que: un cambio de volumen de la música en un solo instante se oye como un golpe en el corte
+  - id: fundido_de_silencio
+    valor: "15 ms"
+    por_que: al silenciar un tramo dentro de la voz, más corto suena como un chasquido y más largo se come la sílaba vecina
+  - id: fundido_de_corte
+    valor: "10 ms"
+    por_que: menos se oye como un chasquido en el corte; más se come el comienzo de la sílaba siguiente
+  - id: respiracion_minima
+    valor: "0,12 s"
+    por_que: un soplo más corto es parte de la articulación de la frase, no una respiración
+  - id: margen_de_palabra
+    valor: "30 ms"
+    por_que: las marcas de tiempo del transcriptor fallan por algunas decenas de milisegundos; el margen protege la cola de cada sílaba
+  - id: muletilla_minima
+    valor: "0,22 s"
+    por_que: el habla cambia de sonido varias veces por segundo; una vocal estable por más tiempo ya se oye sostenida
+  - id: respiracion_grave
+    valor: "centro del espectro bajo 3,5 kHz"
+    por_que: una respiración suena grave; una «s» o una «f» tienen su centro más arriba y son parte de la palabra
+  - id: respiracion_bajo_la_voz
+    valor: "entre 6 y 65 dB bajo la voz"
+    por_que: más cerca de la voz es habla; más lejos ya es silencio
+  - id: respiracion_natural
+    valor: "10 dB menos"
+    por_que: baja la respiración lo justo para que no distraiga y la voz siga sonando humana
+  - id: pausa_minima
+    valor: "0,3 s"
+    por_que: con menos aire entre dos frases se oyen pegadas, como si la segunda interrumpiera a la primera
+  - id: holgura_eco
+    valor: "0,4 s"
+    por_que: el eco suena en el aire que deja su frase, con la cola de su última sílaba; más separado se oye como un sonido suelto
+  - id: roce_de_pico
+    valor: "0,25 s"
+    por_que: es lo que dura la cola de la última sílaba; un pico de música que entra ahí no tapa ninguna palabra
+  - id: ventana_de_capitulo
+    valor: "desde 0,3 s antes hasta 0,1 s después"
+    por_que: el título de un capítulo se lee como la pregunta que la frase responde; si llega después, la voz ya contestó sin pregunta
   - id: congelado_maximo
     valor: "0,3 s"
     por_que: una imagen quieta más larga se lee como un error de reproducción, no como una pausa
@@ -243,7 +344,7 @@ constantes:
     por_que: criterio de Harding (ITU-R BT.1702); más destellos por segundo pueden provocar crisis fotosensibles
   - id: palabra_dicha
     valor: "75 % de parecido"
-    por_que: el transcriptor escribe nombres propios a su manera («Maya» por «Maia»), pero una palabra a medias («cum» por «cumplan») no llega
+    por_que: el transcriptor escribe nombres propios a su manera (otra letra en un nombre), pero una palabra a medias («cum» por «cumplan») no llega
   - id: tolerancia_acento
     valor: "1 cuadro"
     por_que: un corte a más de un cuadro del golpe de la música ya se siente desfasado
@@ -283,11 +384,71 @@ constantes:
   - id: repeticion_planos
     valor: "3 tramos"
     por_que: más tramos seguidos con el mismo tamaño y la misma angulación cansan el ojo aunque cambie el lugar
+  - id: escalon_desenfoque
+    valor: "6 niveles o más, a no más de 4 px de sigma uno del otro, con una curva que crece lento cerca de la persona"
+    por_que: con dos o tres niveles se ve el borde de cada uno como un escalón; llegar al máximo cerca de la persona se siente agresivo
+  - id: lamina_nueva
+    valor: "5 s"
+    por_que: quien mira necesita ver la lámina entera antes de que un foco la recorte; menos se siente como un salto
+  - id: palabras_de_foco
+    valor: "2 palabras clave"
+    por_que: una sola palabra en común entre lo dicho y un elemento suele ser casualidad (artículos, palabras de relleno); dos ya dicen de qué habla
+  - id: transicion_minima
+    valor: "10 cuadros"
+    por_que: una transición a blanco o a negro de 3 cuadros se ve como un destello; desde 10 se lee como intención
+  - id: qr_legible
+    valor: "300 px de lado a 1080p, con su borde blanco"
+    por_que: un QR de 130 px en la franja no lo leyó un teléfono desde la distancia de un sofá y uno grande sí; el chico solo recuerda que existe
+  - id: zona_vacia
+    valor: "desviación de brillo bajo 6 (de 255) en la zona"
+    por_que: bajo eso la zona es fondo liso de la lámina y el QR no tapa ningún texto ni dibujo
+  - id: franja_negra
+    valor: "mediana del brillo bajo 16 de 255"
+    por_que: sobre eso una franja ya se ve gris; un rótulo encima no cambia la mediana
+  - id: orilla_maxima
+    valor: "30 de 255 en cualquier canal entre la fila o columna del borde y su vecina"
+    por_que: dos filas vecinas de una imagen real casi no difieren; más que eso es un canal que un efecto dejó sin color
+  - id: nivel_igual
+    valor: "1 dB de sonoridad"
+    por_que: dos trozos de voz que difieren menos que eso suenan iguales; más ya se oye como otro micrófono o como que la voz bajó
+  - id: golpe_de_comienzo
+    valor: "1 dB"
+    por_que: el primer instante de una frase que suena más que eso sobre el resto se oye como un golpe de saturación
+  - id: paso_de_musica
+    valor: "0,6 dB en 10 ms"
+    por_que: un cambio mayor de un instante a otro se oye como un golpe; con rampas queda bajo eso
+  - id: correccion_de_luz
+    valor: "hasta +35 % o −25 % por canal, acomodándose en 3 s"
+    por_que: más que eso quema o ensucia la piel; acomodarse más rápido se ve como un parpadeo
+  - id: mirada_minima
+    valor: "60 % del plano"
+    por_que: si la persona mira a cámara menos que eso, el plano se lee como que está leyendo
+  - id: plano_minimo
+    valor: "1,5 s"
+    por_que: un plano más corto se ve como un salto; se une al vecino
+  - id: pausa_acortada
+    valor: "0,4 s"
+    por_que: lo que queda de una pausa larga dentro de una toma; menos suena atropellado, más se siente como un vacío
+  - id: acercamiento_maximo
+    valor: "2,2× sobre la captura, con 7 % de aire alrededor del elemento"
+    por_que: más cerca se pixela una captura de pantalla; sin aire el elemento se siente apretado
+  - id: tarjeta
+    valor: "3 s"
+    por_que: alcanza para leer el nombre de la parte y no corta el hilo de la clase
+  - id: ventana_qr
+    valor: "8 s"
+    por_que: es lo que tarda alguien en sacar el teléfono y escanear; menos y el QR grande se va antes
+  - id: caracteres_por_linea_vertical
+    valor: "32"
+    por_que: en un video vertical, con 1080 px de ancho menos la zona segura, más caracteres obligan a una letra que no se lee en un teléfono
+  - id: cursor_quieto
+    valor: "menos del 0,5 % de los píxeles cambia más de 20 (de 255) contra la placa limpia"
+    por_que: un cursor ocupa menos que eso; un cambio mayor es la lámina que cambió de verdad y se tiene que ver
 
 preguntas:
   - id: voz
     pregunta: ¿De dónde sale la voz del video?
-    ayuda: Una voz grabada para el video se entiende mejor; el archivo (un webinar, una entrevista) es más espontáneo pero suele sonar mal.
+    ayuda: Una voz grabada para el video se entiende mejor; el archivo (un webinar, una entrevista) es más espontáneo pero suele sonar mal. Sin voz, la música y el texto en pantalla cuentan la historia.
     por_defecto: grabada
     opciones:
       - valor: grabada
@@ -305,9 +466,20 @@ preguntas:
         descripcion: La voz se corta de una grabación existente de la persona.
         decisiones:
           - "Cada frase se corta en la pausa entre palabras y se comprueba transcribiéndola; los titubeos se sacan sin agregar palabras"
+          - "Con varias grabaciones completas, se elige como toma base la más directa y se parcha con otra solo donde la base dice algo equivocado (un dato, una palabra cambiada); cada parche escribe su motivo y se corta en pausas de ambas tomas"
+          - "Con voz de archivo, el reloj de la línea de tiempo es la voz editada (la base con sus parches y sin lo quitado); cada tramo guarda a qué segundo de su fuente corresponde"
+          - "Un parche de otra toma se iguala con la base en sonoridad y ruido de fondo; si es solo de voz, la imagen muestra la lámina o un detalle, nunca la boca de la persona en otra toma"
+          - "Las repeticiones y los comienzos fallidos se quitan como tramos escritos en el montaje, con lo que dice cada uno, nunca a mano en un editor"
+          - "Las palabras que el transcriptor escucha mal (nombres propios, términos del rubro) se corrigen con una lista escrita que la puerta de calidad y los subtítulos comparten"
         invariantes:
           - "Solo se usan frases que la persona dijo; lo que no dijo va como texto en pantalla"
+          - "Cada parche de otra toma lleva escrito qué estaba equivocado en la base"
         conformidad:
+          - id: VC-V05
+            titulo: Parche que no se nota
+            dado: un parche de voz de otra toma
+            cuando: se arma la voz
+            entonces: lleva su motivo escrito, su sonoridad queda a menos de {{nivel_igual}} de la base que lo rodea y, si es solo de voz, la imagen no muestra a la persona hablando
           - id: VC-V02
             titulo: Solo lo que dijo
             dado: un guion con una frase que no está en la grabación
@@ -323,26 +495,48 @@ preguntas:
             dado: una voz armada con frases del archivo y frases grabadas
             cuando: se arma la voz
             entonces: cada frase lleva la cadena de limpieza de su fuente y nombra su archivo de origen
+      - valor: sin_voz
+        descripcion: No hay voz; la música y el texto en pantalla cuentan la historia (un reel de anuncio, por ejemplo).
+        decisiones:
+          - "El guion literario es el texto en pantalla: pocas palabras por lámina, que aparecen en los acentos de la música"
+          - "La música es la única pista: no lleva envolvente bajo la voz; los textos aparecen en sus acentos, y los cortes también si se respondió que sí a cortar al ritmo de la música"
+        invariantes:
+          - "Cada texto en pantalla queda visible, entero, al menos lo que tarda en leerse a {{caracteres_por_segundo}} caracteres por segundo"
+          - "Grabar, elegir y limpiar la voz no aplica; el guion se mide en caracteres de texto en pantalla (con espacios, como un subtítulo), no en palabras dichas"
+          - "Sin voz el video lleva música: con «sin_musica» no queda pista que lleve el ritmo, y la pregunta de la música se vuelve a hacer"
+        conformidad:
+          - id: VC-V04
+            titulo: Texto que se alcanza a leer
+            dado: un texto en pantalla de un video sin voz
+            cuando: corre la prueba del montaje
+            entonces: queda visible entero al menos su largo en caracteres dividido por {{caracteres_por_segundo}}, o falla y nombra el texto
 
   - id: formato
     pregunta: ¿En qué formato de imagen se ve el video?
-    por_defecto: cine
+    por_defecto: completo
     opciones:
       - valor: cine
         descripcion: 2.39:1 con franjas negras; los subtítulos y capítulos van sobre la franja negra (no sobre la imagen) y encima de ella en el orden de capas.
         invariantes:
           - "Ningún texto ni lámina queda tapado por una franja"
+          - "Las franjas son negras en todo el video ({{franja_negra}})"
         conformidad:
           - id: VC-F01
             titulo: Láminas enteras
             cuando: un plano es una pantalla o una lámina
             entonces: se achica para caber entera entre las franjas
+          - id: VC-F03
+            titulo: Franjas negras
+            dado: un render en formato cine
+            cuando: pasa la puerta de calidad
+            entonces: cada franja tiene {{franja_negra}} en todos los cuadros, o falla y dice el segundo
       - valor: completo
         descripcion: 16:9 a pantalla completa.
       - valor: vertical
         descripcion: 9:16 para celulares.
         invariantes:
           - "Los textos quedan dentro de la zona segura que no tapan los botones de la aplicación"
+          - "Los subtítulos van a {{caracteres_por_linea_vertical}} caracteres por línea como máximo, en vez de {{caracteres_por_linea}}"
           - "La resolución se escribe con el alto mayor que el ancho; si {{resolucion}} trae el ancho mayor, se invierte (es el mismo tamaño puesto en vertical)"
         conformidad:
           - id: VC-F02
@@ -376,7 +570,7 @@ preguntas:
         descripcion: Música que baja sola cuando habla la voz y sube en las pausas.
         decisiones:
           - "La música se compacta en sus partes por estructura (no se corta en medio de una frase musical) y se baja con compresión con la voz como llave"
-          - "La música tiene una envolvente escrita: {{musica_fondo_db}} dB bajo la voz y {{musica_pico_db}} dB solo en las pausas importantes; además se agacha con la voz como llave"
+          - "La música tiene una envolvente escrita: {{musica_fondo_db}} dB bajo la voz y {{musica_pico_db}} dB solo en las pausas importantes que se marcan con la persona en la línea de tiempo; además se agacha con la voz como llave"
           - "Donde la voz es débil o lleva un efecto, la música baja aún más (un valle) en vez de subir la voz hasta distorsionarla"
           - "La música se elige por la emoción del brief y se valida escuchándola con la persona: para inspirar funciona la tonalidad mayor y brillante (guitarra acústica, piano pop); lo épico o el piano grave y lento pueden leerse melancólicos"
           - "El trozo de la música se elige con notas marcadas en los cortes (flujo espectral) y con energía que crece hacia el cierre"
@@ -385,9 +579,14 @@ preguntas:
             titulo: Picos solo en las pausas
             dado: un pico de la música en la envolvente
             cuando: se compara con las palabras de la voz
-            entonces: cae entero en una pausa y termina antes de la palabra siguiente
+            entonces: cae en una pausa, sin tapar más de {{roce_de_pico}} de la cola de la frase anterior, y termina antes de la palabra siguiente
+          - id: VC-S03
+            titulo: Música elegida escuchando
+            dado: las músicas candidatas
+            cuando: se elige la música
+            entonces: la persona escuchó cada candidata con la voz encima y aprobó una; quedan escritos su trozo, su sonoridad y sus acentos
       - valor: sin_musica
-        descripcion: Solo voz y ambiente.
+        descripcion: Solo voz y ambiente; no se puede elegir con voz=sin_voz (sin voz, la música es la única pista).
 
   - id: efectos_de_voz
     pregunta: ¿La voz lleva efectos además de la limpieza?
@@ -399,6 +598,7 @@ preguntas:
         decisiones:
           - "El eco son copias que se apagan de la última palabra, solo en el aire que queda después: se apaga antes de la palabra siguiente"
           - "La radio antigua va en una sola frase que habla del pasado o del problema, con la música casi fuera; entra suave y sale de golpe en el giro del relato"
+          - "Cada efecto va en su propia pista con su propio nivel: para que el eco se oiga se sube el eco, nunca la música ni la voz"
         invariantes:
           - "Ningún efecto queda encima de la palabra siguiente ni de una palabra débil"
         conformidad:
@@ -410,10 +610,169 @@ preguntas:
       - valor: ninguno
         descripcion: Solo la voz limpia de locutor.
 
+  - id: limpieza_de_voz
+    pregunta: ¿Qué tan estricta es la limpieza de la voz, además de la cadena de diálogo?
+    ayuda: Lo estricto suena a estudio; lo natural deja a la persona más cercana. En ningún caso se mueve un tiempo del video.
+    por_defecto: estricta
+    opciones:
+      - valor: estricta
+        descripcion: Se silencian las respiraciones y las muletillas («eh», «em») que la persona elige escuchándolas.
+        decisiones:
+          - "Una respiración es un tramo sin tono, grave ({{respiracion_grave}}), {{respiracion_bajo_la_voz}}, de {{respiracion_minima}} o más y a más de {{margen_de_palabra}} de toda palabra"
+          - "El transcriptor no escribe las muletillas: se las come dentro de la palabra vecina. Se buscan por el sonido, una vocal sostenida con tono y espectro estables de {{muletilla_minima}} o más"
+          - "El detector no distingue una muletilla de una vocal que la persona alarga al hablar: se le muestra cada candidata en su contexto, original y sin ella, y solo se quitan las que elige"
+          - "Lo quitado se reemplaza por silencio del mismo largo con {{fundido_de_silencio}} hacia adentro; si se ve la boca, la muletilla debe ser corta o caer en un plano sin la persona"
+        invariantes:
+          - "Ninguna limpieza mueve un tiempo del video: el audio limpio dura exactamente lo mismo que el original"
+        conformidad:
+          - id: VC-A03
+            titulo: Respiración fuera, palabras intactas
+            dado: una respiración entre dos palabras y una «s» aguda en el mismo lugar en otra prueba
+            cuando: se limpia la voz
+            entonces: la respiración queda en silencio, la «s» y las palabras quedan intactas y el largo no cambia
+          - id: VC-A04
+            titulo: Muletillas elegidas por la persona
+            dado: las muletillas candidatas
+            cuando: se limpia la voz
+            entonces: solo se silencian las que la persona marcó escuchando el original y la versión sin ellas
+      - valor: natural
+        descripcion: Las respiraciones quedan con {{respiracion_natural}} y las muletillas quedan.
+      - valor: ninguna
+        descripcion: Solo la cadena de diálogo.
+
+  - id: segunda_pantalla
+    pregunta: ¿El video lleva una segunda pantalla (un sitio en el celular que se sincroniza con lo que se ve)?
+    ayuda: Suma participación en un webinar o una clase; exige avisar cada vez que cambia el audio.
+    por_defecto: "no"
+    opciones:
+      - valor: si
+        descripcion: Un QR en el video abre un sitio que se sincroniza escuchando el audio y muestra momentos en su segundo exacto.
+        decisiones:
+          - "Se le entrega a quien arma la segunda pantalla la línea de tiempo en segundos del video final: cada plano con su tipo, la frase que dice (la corregida del montaje, no la de la toma), su lámina y los capítulos"
+          - "El QR nunca queda encima de otro elemento: en el gancho y en el llamado a la acción la imagen se achica a un panel y el QR va grande en su propia columna, con su leyenda"
+          - "Mientras se desarrolla el contenido, el QR va chico solo donde hay espacio vacío (la franja libre bajo un plano compartido, la esquina vacía de una lámina, decidida una vez por plano); nunca en una tarjeta de capítulo"
+          - "El QR conserva su borde blanco y entra y sale con un fundido corto; la leyenda dice qué se gana al escanear"
+          - "El QR grande mide {{qr_legible}}, queda al menos {{ventana_qr}} en el gancho y en el llamado a la acción, y es el que se escanea; una esquina de lámina cuenta como vacía solo con {{zona_vacia}}, y si no la hay el QR no aparece en ese plano"
+          - "La segunda pantalla complementa, no repite: muestra lo que el video no alcanza (el método como un diagrama de flujo que se arma con la voz, no como mensajes; un resumen para guardar; una encuesta)"
+          - "Los enlaces de acción (sitio, formulario, redes) aparecen en la segunda pantalla cuando la voz los nombra"
+          - "Los enlaces y cuentas los da la persona; nunca se inventa una dirección ni un usuario"
+          - "Antes del llamado a la acción, ningún botón saca de la página; el llamado y su enlace van al final, dentro del tiempo del video"
+          - "A quien arma la segunda pantalla también se le entregan las placas limpias de las láminas y su texto leído, para que use los mismos textos"
+        invariantes:
+          - "Cada vez que cambia el audio, aunque no se mueva ningún tiempo, la huella del sitio se regenera con el render nuevo antes de publicarlo"
+          - "Cada momento de la segunda pantalla cae dentro del video, en el segundo de la frase que lo motiva"
+        conformidad:
+          - id: VC-P02
+            titulo: QR legible y en su lugar
+            dado: el render con el QR
+            cuando: pasa la puerta de calidad
+            entonces: el QR grande se decodifica en el cuadro reducido a la mitad (como lo ve un teléfono a distancia) y el chico en el cuadro completo, en sus ventanas, y su lugar no se cruza con ningún otro elemento (persona, panel, contenido de una lámina, tarjeta)
+          - id: VC-P03
+            titulo: Huella del mismo render
+            dado: un render nuevo cuyo audio cambió
+            cuando: se publica la segunda pantalla
+            entonces: la huella del sitio se generó con el audio de ese mismo render (misma duración y misma suma de verificación del audio), o no se publica
+          - id: VC-P04
+            titulo: Momentos dentro del video
+            dado: la lista de momentos de la segunda pantalla y la línea de tiempo del video final
+            cuando: se revisa antes de publicar
+            entonces: cada momento cae dentro del video y a menos de 1 s del comienzo de la frase que lo motiva, o falla y lo nombra
+      - valor: "no"
+        descripcion: Sin segunda pantalla.
+
+  - id: presentacion
+    pregunta: ¿El video sale de una presentación grabada (láminas en pantalla y la persona en cámara)?
+    ayuda: Una clase, un webinar o un video de venta grabado con un programa de captura; en cada momento la edición decide qué se ve, la persona, la lámina o un detalle de ella.
+    por_defecto: "no"
+    opciones:
+      - valor: si
+        descripcion: Pantalla y cámara grabadas a la vez; el video alterna persona, lámina, detalle de la lámina, plano compartido y, si lleva capítulos, tarjetas de capítulo. Sin protagonista a cámara, solo láminas y sus detalles.
+        decisiones:
+          - "Se graba la clase completa con la voz del micrófono y, aparte, la cámara y la pantalla en sus propios archivos para poder reencuadrar; la voz de la edición sale de la pista del micrófono del archivo principal, porque la de los archivos aparte trae chasquidos y desfase"
+          - "La exposición de la cámara se calibra midiendo la cara, no la pared (con luz detrás, la cara queda oscura); los efectos en vivo (fondo desenfocado, recorte de la persona) no se graban: se graba la cámara limpia y se hacen en la edición, donde se pueden corregir"
+          - "La composición del programa de captura corre en la GPU dedicada; en la integrada pierde cuadros apenas se suman filtros"
+          - "El desfase de cada archivo aparte se mide contra la voz al inicio y al final de la grabación (los relojes de captura derivan) y queda escrito en el montaje"
+          - "Los cambios de lámina se miden en la captura y quedan escritos, con los momentos en que la persona vuelve un instante a una lámina anterior"
+          - "Si la presentación ya está grabada, el guion literario es su transcripción corregida: las capas de guion se reducen a qué se quita, qué se parcha y, si los lleva, dónde van las tarjetas de capítulo y el rótulo, y la persona lo aprueba antes de montar"
+          - "El montaje alterna con intención: la persona cuando mira a cámara; la lámina, su detalle o el plano compartido cuando lee; con capítulos, una tarjeta al empezar cada parte; el rótulo con nombre y cargo cuando la persona se presenta en cámara"
+          - "Una toma a cámara va sola en pantalla solo donde la persona mira a cámara al menos el {{mirada_minima}} (se mide la mirada cuadro a cuadro); donde lee, la imagen pasa a la lámina o a un detalle de ella; ningún plano dura menos de {{plano_minimo}}"
+          - "Un acercamiento a una lámina enfoca el elemento completo (tarjeta, columna, título con su texto) del que habla la voz"
+          - "Para saber de qué elemento habla, se lee el texto de cada uno y se compara con lo que dice la voz durante ese plano, palabra clave por palabra clave (sin artículos ni relleno); hacen falta {{palabras_de_foco}} en común"
+          - "El acercamiento llega como máximo a {{acercamiento_maximo}}"
+          - "Sin coincidencia clara con lo dicho, o con empate entre dos elementos, se ve la lámina entera; una lámina nueva se ve entera sus primeros {{lamina_nueva}} y alrededor del elemento enfocado todo se apaga"
+          - "Los acercamientos escritos a mano en el guion también tienen que coincidir con lo dicho; si no coinciden, manda la voz"
+          - "Dos focos seguidos al mismo elemento no se reencuadran: el segundo sigue desde donde quedó el primero; cada decisión de foco se anota (segundo, elemento, palabras en común) para revisarla sin ver el video"
+          - "Los elementos de la lámina se detectan también cuando son solo un contorno (una tarjeta dibujada con borde) y sin contar el marco de la captura, que si no une todo en un solo elemento"
+          - "La captura de pantalla se muestra sin el cursor: por cada lámina se arma una placa limpia (la mediana de varios cuadros) y se usa mientras la diferencia es solo el cursor ({{cursor_quieto}})"
+          - "El texto de cada lámina se lee y se revisa su ortografía antes de montar; una errata se le avisa a la persona y, con su visto bueno, se corrige en la placa limpia con la misma tipografía y color"
+          - "Una pausa de más de {{pausa_acortada}} dentro de una toma se acorta a esa pausa, salvo que deje un trozo de menos de {{plano_minimo}}; en el corte cambia el tipo de plano (medio, primer plano, compartido) para que el salto se lea como intención"
+          - "Una tarjeta de capítulo dura {{tarjeta}} y abre espacio en la línea de tiempo (corre todo lo que sigue); la voz calla y, si hay música, sube a {{musica_pico_db}} dB con rampas de {{rampa_musica}}"
+          - "Antipatrón: enfocar en una lámina el elemento que toca por turno, o un punto fijo; un foco que no sigue la voz parece al azar"
+          - "Antipatrón: dejar a la persona sola en pantalla mientras lee; se nota que no mira y se pierde lo que lee"
+        invariantes:
+          - "Ningún foco o acercamiento a una lámina va a un elemento del que la voz no habla en ese momento, ni deja cortado el elemento enfocado"
+          - "La persona no aparece sola en pantalla mientras lee"
+          - "Ninguna lámina se ve con el cursor ni con una errata, salvo que la persona apruebe dejarla"
+        conformidad:
+          - id: VC-W02
+            titulo: Sola solo si mira
+            dado: un tramo donde la mirada medida dice que la persona lee
+            cuando: corre la prueba del montaje
+            entonces: el tramo muestra la lámina o un detalle de ella, no a la persona sola
+          - id: VC-L01
+            titulo: Foco con sentido
+            dado: un plano de lámina donde la voz dice palabras que están escritas en un solo elemento
+            cuando: se elige el acercamiento
+            entonces: enfoca ese elemento completo; si lo dicho no está en la lámina o coincide igual con dos elementos, se ve la lámina entera
+          - id: VC-L02
+            titulo: Sin cursor
+            dado: una captura de pantalla donde solo se mueve el cursor
+            cuando: se compone el cuadro
+            entonces: se ve la placa limpia de la lámina, sin el cursor; si la lámina cambia de verdad, se ve el cambio
+          - id: VC-L03
+            titulo: Láminas sin erratas
+            dado: una lámina cuyo texto leído tiene una palabra mal escrita
+            cuando: se revisan las láminas antes de montar
+            entonces: se nombra la palabra y la lámina, y se corrige en la placa limpia o queda la aprobación de la persona para dejarla
+          - id: VC-L04
+            titulo: Archivos aparte en sincronía
+            dado: los archivos aparte de cámara y pantalla y la voz del archivo principal
+            cuando: corre la prueba del montaje
+            entonces: cada archivo aparte tiene su desfase medido al inicio y al final y escrito, y al correlacionar su audio guía con la voz calza a menos de {{continuidad}} en ambos extremos
+          - id: VC-L05
+            titulo: Plan de edición aprobado
+            dado: una presentación ya grabada
+            cuando: se aprueba antes de montar
+            entonces: existe su transcripción corregida con lo que se quita (y por qué), los parches, las tarjetas de capítulo y el rótulo, y la persona lo aprobó
+      - valor: "no"
+        descripcion: Sin láminas; la imagen es cámara, material propio o de archivo.
+
+  - id: subtitulos
+    pregunta: ¿El video lleva subtítulos?
+    ayuda: Quemados se ven siempre (en redes muchos miran sin sonido); en un archivo aparte la plataforma deja activarlos; sin subtítulos la imagen queda limpia.
+    por_defecto: quemados
+    opciones:
+      - valor: quemados
+        descripcion: En la imagen, con la pauta de lectura.
+        decisiones:
+          - "Los subtítulos salen de la transcripción por palabra del render, corregida con la lista de palabras mal escuchadas, y cambian con los cortes"
+      - valor: archivo
+        descripcion: Un archivo de subtítulos aparte que la plataforma ofrece a quien lo quiera.
+        invariantes:
+          - "El archivo de subtítulos cumple la misma pauta que uno quemado y se entrega con el mismo video"
+        conformidad:
+          - id: VC-T01
+            titulo: Subtítulos aparte en pauta
+            dado: un archivo de subtítulos aparte
+            cuando: corre el control de calidad
+            entonces: cada subtítulo cumple la pauta de lectura y sus tiempos calzan con la voz del mismo render que se entrega, o falla y nombra el subtítulo
+      - valor: sin_subtitulos
+        descripcion: Sin subtítulos; los rótulos y textos en pantalla igual siguen la pauta de lectura.
+
   - id: protagonista
     pregunta: ¿Aparece una persona en pantalla?
     ayuda: Un testimonio puede contarse solo con su voz; una pieza de marca suele tener una estrella con su consentimiento.
-    por_defecto: sin_personas
+    por_defecto: con_protagonista
     opciones:
       - valor: sin_personas
         descripcion: Nadie aparece; la persona está en su voz y en su trabajo.
@@ -442,7 +801,7 @@ preguntas:
 
   - id: imagen_aerea
     pregunta: ¿El video lleva tomas de dron?
-    por_defecto: si
+    por_defecto: "no"
     opciones:
       - valor: si
         descripcion: Tomas aéreas propias, siempre en movimiento.
@@ -464,12 +823,12 @@ preguntas:
 
   - id: publicacion
     pregunta: ¿Dónde se entrega el video?
-    por_defecto: plataforma_video
+    por_defecto: archivo
     opciones:
       - valor: plataforma_video
         descripcion: Una plataforma de video (por ejemplo YouTube), primero no listado.
         decisiones:
-          - "Se sube primero no listado, con la declaración de contenido alterado o generado con IA de la plataforma, y la persona decide cuándo hacerlo público"
+          - "Se sube primero no listado, con la declaración de contenido alterado o generado con IA de la plataforma cuando el video lo tiene, y la persona decide cuándo hacerlo público"
           - "Se sube la versión que pasó la puerta de calidad, el mismo archivo; si se corrigió algo, el número de versión cambia y se dice por qué"
         conformidad:
           - id: VC-P01
@@ -478,6 +837,17 @@ preguntas:
             entonces: el archivo cumple {{archivo_plataforma}} y {{sonoridad}} LUFS
       - valor: archivo
         descripcion: Un archivo para entregar o proyectar.
+      - valor: redes
+        descripcion: Una red social (un reel o un video vertical u horizontal), subido por la persona.
+        decisiones:
+          - "El archivo sigue la especificación que publica la red (relación de aspecto, duración, tamaño), escrita en el proyecto el día que se prepara"
+          - "Abre sin fundido desde negro: el primer cuadro ya es el gancho"
+        conformidad:
+          - id: VC-P05
+            titulo: Archivo para la red
+            dado: el archivo para una red social
+            cuando: se prepara la entrega
+            entonces: su primer cuadro no es negro, cumple la especificación escrita de la red y {{sonoridad}} LUFS
 
   - id: meta
     pregunta: Además de cumplir el encargo, ¿qué tiene que lograr el video?
@@ -519,125 +889,58 @@ pasos:
     produce: una idea central que decide qué entra y qué se corta
     verifica: [VC-C03]
   - id: guion-narrativo
+    si: {presentacion: ["no"]}
     accion: Pedirle a la persona la historia de corrido, como le sale, o escribirla desde sus respuestas con sus palabras, sin pensar en la edición; primero la historia, después la técnica
     produce: la historia completa, que al terminar deja algo (un aprendizaje, ganas de compartir o comentar, una emoción) y no solo información
     verifica: [VC-C22]
   - id: guion
+    si: {presentacion: ["no"]}
     accion: Escribir desde el guion narrativo el guion literario con gancho, desarrollo y cierre, y contar las palabras, como se dicen, contra {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto, sin contar la aceleración
     produce: un texto que cabe en la duración y que la persona aprueba frase por frase
     verifica: [VC-C04, VC-C05]
+  - id: texto-sin-voz
+    si: {voz: sin_voz}
+    accion: Contar los caracteres del texto en pantalla, con espacios, contra {{duracion_s}} s menos los fundidos a {{caracteres_por_segundo}} por segundo y fijar en qué acento de la música aparece cada texto y hasta cuándo queda
+    produce: un texto que se alcanza a leer entero, al ritmo de la música
+    verifica: [VC-C04, VC-V04]
   - id: direccion
+    si: {presentacion: ["no"]}
     accion: Escribir las notas de dirección del guion, momento por momento, con el mapa mental del director, y pedir su aprobación
     produce: la intención de cada momento, que el guion técnico, la voz, el montaje y la música siguen
     verifica: [VC-C18, VC-C19, VC-C20]
   - id: guion-tecnico
+    si: {presentacion: ["no"]}
     accion: Escribir el guion técnico por bloques con lugar y modo de cámara; sobre cada línea su plano (tamaño, angulación, movimiento) y su marca de voz, bajo cada escena su efecto y sonido, los textos pensados dentro del plano y la lista de planos que faltan
     produce: la edición decidida en papel, antes de grabar
     verifica: [VC-C06]
-  - id: imaginario-visual
-    accion: Hacer el imaginario visual de los planos con voz en off o más producción (bocetos, imágenes de referencia o un video tosco con el teléfono); los planos a cámara pueden quedar a la improvisación
-    produce: una imagen suficiente de cada plano clave para saber qué se busca el día de grabar
-    verifica: [VC-C23]
-  - id: retencion
-    accion: Revisar los factores de retención del guion (gancho, necesidad, llamado a la acción) según la meta del video, ajustar la estructura y las frases, y pedir la aprobación antes de grabar
-    produce: un guion que engancha, justifica su minuto y termina pidiendo una acción
-    verifica: [VC-C05, VC-C24]
-  - id: grabar-voz
-    accion: Reunir la voz por frase según su fuente (grabada con la guía de lectura, o cortada del archivo), una frase a la vez
-    produce: tomas originales que nunca se modifican
-    verifica: [VC-C07]
-  - id: elegir-tomas
-    accion: Medir cada toma (ruido de fondo, saturación, palabras por minuto, pausas, entonación, transcripción) y recomendar la mejor; la persona escucha y decide
-    produce: una toma elegida por frase con su porqué
-    verifica: [VC-C08]
-  - id: imagen
-    accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento; con más de un lugar o día de grabación, primero el plan de rodaje
-    produce: el material de imagen listo para el montaje
-    verifica: [VC-C09, VC-C21]
+  - id: guion-desde-grabacion
+    si: {presentacion: si}
+    accion: Transcribir la presentación grabada con tiempo por palabra, corregir lo que el transcriptor escuchó mal y escribir el plan de edición (qué se quita y por qué, qué se parcha de otra toma, dónde van las tarjetas de capítulo y el rótulo); pedir su aprobación
+    produce: el guion de una presentación ya grabada, aprobado antes de montar
+    verifica: [VC-L05]
+  - id: elegir-musica
+    si: {musica: bajo_la_voz}
+    accion: Proponer músicas por la emoción del brief, hacérselas escuchar a la persona con la voz encima y escribir el trozo, la sonoridad y los acentos de la elegida
+    produce: una música aprobada que la línea de tiempo ya puede usar
+    verifica: [VC-S03]
   - id: pulso
     si: {musica: bajo_la_voz}
     accion: Medir los acentos de la música elegida (golpes, entradas de sección, silencio y clímax) y alinear su silencio y su clímax con los giros del relato
     produce: la lista de acentos donde pueden caer los cortes
     verifica: [VC-M04]
-  - id: costuras
-    accion: Medir una vez las costuras de cada fuente ya editada (cambios de escena) y guardarlas con el montaje
-    produce: el mapa de tomas de cada fuente
-    verifica: [VC-M02]
-  - id: montar
-    accion: Escribir el montaje como datos versionados y generar la imagen desde él, con la voz como columna, los cortes en sus pausas o acentos y {{fundido}}
-    produce: un proyecto de edición que se regenera igual cada vez y nunca sobrescribe uno anterior
-    verifica: [VC-C10, VC-C25, VC-M01, VC-M02, VC-M03, VC-M04, VC-M05, VC-M06]
-  - id: color-y-sonido
-    accion: Aplicar un look de color único y la cadena de diálogo (corte de graves, limpieza de ruido, presencia, de-esser, compresión) y nivelar a {{sonoridad}} LUFS
-    produce: imagen y sonido coherentes de principio a fin
-    verifica: [VC-C11]
-  - id: textos
-    accion: Poner gráficos, subtítulos y, si los lleva, capítulos, con la tipografía de la identidad y sincronizados con la voz
-    produce: textos legibles que dicen lo mismo que la voz en el momento en que lo dice
-    verifica: [VC-C12, VC-C13]
-  - id: control-de-calidad
-    accion: Renderizar con tope de memoria y pasar la puerta de calidad (diálogo, continuidad, destellos, audio, subtítulos, formato, duración); cada problema se corrige con una prueba
-    produce: un borrador que cumple la pauta
-    verifica: [VC-C14, VC-C15, VC-C16, VC-Q01, VC-Q02, VC-Q03, VC-Q04, VC-Q05, VC-Q06]
-  - id: revisar-y-entregar
-    accion: Mostrar el borrador a la persona, registrar sus cambios y entregar solo con su visto bueno
-    produce: el video final aprobado
-    verifica: [VC-C17]
-  - id: efectos-puntuales
-    si: {efectos_de_voz: puntuales}
-    accion: Poner el eco en las ideas clave y, si aporta, la frase de época, con la música casi fuera ahí
-    produce: ideas clave que se quedan y una voz que sigue clara
-    verifica: [VC-S02]
-  - id: musica-envolvente
-    si: {musica: bajo_la_voz}
-    accion: Escribir la envolvente de la música con su fondo, sus picos en las pausas y sus valles donde la voz es débil
-    produce: una música que acompaña sin tapar
-    verifica: [VC-S01]
-  - id: sin-personas
-    si: {protagonista: sin_personas}
-    accion: Revisar cada material y descartar o recortar lo que muestra personas
-    produce: un montaje sin personas reconocibles
-    verifica: [VC-R01]
-  - id: cara-despejada
-    si: {protagonista: con_protagonista}
-    accion: Seguir la cabeza de la estrella cuadro a cuadro y reencuadrar donde un texto la toque
-    produce: textos que nunca tapan la cara
-    verifica: [VC-R02]
-  - id: dron
-    si: {imagen_aerea: si}
-    accion: Elegir los trozos de vuelo midiendo el movimiento, encuadrar cada plano y darle un look luminoso
-    produce: un vuelo fluido y con vida
-    verifica: [VC-D01]
-  - id: subir
-    si: {publicacion: plataforma_video}
-    accion: Preparar el archivo para la plataforma y subirlo no listado con la declaración de IA; la persona lo hace público
-    produce: el enlace no listado para revisar y compartir
-    verifica: [VC-P01]
-  - id: voz-grabada
-    si: {voz: grabada}
-    accion: Grabar cada frase con micrófono cercano, cardioide y cuenta regresiva audible
-    produce: tomas limpias y comparables
-    verifica: [VC-V01]
-  - id: voz-archivo
-    si: {voz: archivo}
-    accion: Cortar cada frase de la grabación en la pausa entre palabras y comprobarla transcribiéndola
-    produce: frases reales sin palabras agregadas
-    verifica: [VC-V02]
-  - id: voz-ambas
-    si: {voz: ambas}
-    accion: Marcar en cada frase su fuente y aplicarle la limpieza de esa fuente antes de mezclar
-    produce: una voz pareja aunque venga de grabaciones distintas
-    verifica: [VC-V03]
-  - id: formato-vertical
-    si: {formato: vertical}
-    accion: Ubicar subtítulos y gráficos dentro de la zona segura del formato vertical
-    produce: textos que no tapan los botones de la aplicación
-    verifica: [VC-F02]
-  - id: formato-cine
-    si: {formato: cine}
-    accion: Poner las franjas 2.39:1 en una pista sobre la imagen y los textos encima de ellas
-    produce: el formato de cine sin textos ni láminas tapados
-    verifica: [VC-F01]
+  - id: linea-de-tiempo
+    accion: Fijar en un archivo de datos versionado la línea de tiempo maestra, en segundos de la voz que manda (sin voz, de la música), con la entrada y salida de cada frase, corte, texto, eco, cambio de la música y efecto, y la ventana de cada frase
+    produce: la única fuente de tiempos, que la voz, el montaje, los textos y la mezcla leen; se revisa sin abrir videos y dice cuánto puede durar cada frase antes de grabarla
+    verifica: [VC-C26, VC-C30]
+  - id: imaginario-visual
+    si: {presentacion: ["no"]}
+    accion: Hacer el imaginario visual de los planos con voz en off o más producción (bocetos, imágenes de referencia o un video tosco con el teléfono); los planos a cámara pueden quedar a la improvisación
+    produce: una imagen suficiente de cada plano clave para saber qué se busca el día de grabar
+    verifica: [VC-C23]
+  - id: retencion
+    accion: Revisar los factores de retención del guion o del plan de edición (gancho, necesidad, llamado a la acción) según la meta del video, ajustar la estructura y las frases, y pedir la aprobación antes de grabar
+    produce: un guion que engancha, justifica su minuto y termina pidiendo una acción
+    verifica: [VC-C05, VC-C24]
   - id: bucle
     si: {meta: alcance}
     accion: Abrir en el gancho una promesa o un giro anunciado y pagarlo en el cierre, con un solo llamado a la acción
@@ -653,6 +956,129 @@ pasos:
     accion: Rotular un capítulo por pregunta o idea del encargo
     produce: un video que muestra que respondió lo que se pidió
     verifica: [VC-E01]
+  - id: grabar-voz
+    si: {voz: [grabada, archivo, ambas]}
+    accion: Reunir la voz por frase según su fuente (grabada con la guía de lectura y la ventana de su frase en la línea de tiempo, o cortada del archivo), una frase a la vez
+    produce: tomas originales que nunca se modifican
+    verifica: [VC-C07]
+  - id: voz-grabada
+    si: {voz: grabada}
+    accion: Grabar cada frase con micrófono cercano, cardioide y cuenta regresiva audible
+    produce: tomas limpias y comparables
+    verifica: [VC-V01]
+  - id: voz-archivo
+    si: {voz: archivo}
+    accion: Cortar cada frase de la grabación en la pausa entre palabras y comprobarla transcribiéndola
+    produce: frases reales sin palabras agregadas
+    verifica: [VC-V02, VC-V05]
+  - id: voz-ambas
+    si: {voz: ambas}
+    accion: Marcar en cada frase su fuente y aplicarle la limpieza de esa fuente antes de mezclar
+    produce: una voz pareja aunque venga de grabaciones distintas
+    verifica: [VC-V03]
+  - id: presentacion-grabar
+    si: {presentacion: si}
+    accion: Grabar o reunir la clase (voz del micrófono en el archivo principal, cámara y pantalla aparte), medir los desfases al inicio y al final y los cambios de lámina, armar las placas limpias y revisar la ortografía de las láminas
+    produce: fuentes sincronizadas y láminas limpias y sin erratas
+    verifica: [VC-L03, VC-L04]
+  - id: elegir-tomas
+    si: {voz: [grabada, archivo, ambas]}
+    accion: Medir cada toma apenas llega (ruido de fondo, saturación, sílabas por segundo de voz activa, pausas, entonación, transcripción y si cabe en su ventana) y recomendar la mejor; la persona escucha y decide
+    produce: una toma elegida por frase con su porqué
+    verifica: [VC-C08, VC-C27, VC-C28]
+  - id: limpiar-voz
+    si: {limpieza_de_voz: estricta}
+    accion: Silenciar las respiraciones, mostrarle a la persona las muletillas candidatas en su contexto (original y sin ella) y silenciar las que elige, sin mover ningún tiempo
+    produce: una voz de estudio que sigue calzando con la imagen
+    verifica: [VC-A03, VC-A04]
+  - id: imagen
+    accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento; con más de un lugar o día de grabación, primero el plan de rodaje
+    produce: el material de imagen listo para el montaje
+    verifica: [VC-C09, VC-C21]
+  - id: sin-personas
+    si: {protagonista: sin_personas}
+    accion: Revisar cada material y descartar o recortar lo que muestra personas
+    produce: un montaje sin personas reconocibles
+    verifica: [VC-R01]
+  - id: dron
+    si: {imagen_aerea: si}
+    accion: Elegir los trozos de vuelo midiendo el movimiento, encuadrar cada plano y darle un look luminoso
+    produce: un vuelo fluido y con vida
+    verifica: [VC-D01]
+  - id: costuras
+    accion: Medir una vez las costuras de cada fuente ya editada (cambios de escena) y guardarlas con el montaje
+    produce: el mapa de tomas de cada fuente
+    verifica: [VC-M02]
+  - id: montar
+    accion: Escribir el montaje como datos versionados y generar la imagen desde él, con la voz (o, sin voz, la música) como columna, los cortes en sus pausas o acentos y los fundidos ({{fundido}})
+    produce: un proyecto de edición que se regenera igual cada vez y nunca sobrescribe uno anterior
+    verifica: [VC-C10, VC-C25, VC-M01, VC-M02, VC-M03, VC-M04, VC-M05, VC-M06, VC-W01]
+  - id: presentacion-planos
+    si: {presentacion: si}
+    accion: Elegir cada plano por la mirada medida y cada foco por lo que dice la voz durante ese plano, y componer las láminas desde sus placas limpias
+    produce: una clase donde lo que se ve siempre es aquello de lo que se habla
+    verifica: [VC-W02, VC-L01, VC-L02]
+  - id: cara-despejada
+    si: {protagonista: con_protagonista}
+    accion: Seguir la cabeza de la estrella cuadro a cuadro y reencuadrar donde un texto la toque
+    produce: textos que nunca tapan la cara
+    verifica: [VC-R02]
+  - id: formato-cine
+    si: {formato: cine}
+    accion: Poner las franjas 2.39:1 en una pista sobre la imagen y los textos encima de ellas, negras puras
+    produce: el formato de cine sin textos ni láminas tapados
+    verifica: [VC-F01, VC-F03]
+  - id: formato-vertical
+    si: {formato: vertical}
+    accion: Ubicar subtítulos y gráficos dentro de la zona segura del formato vertical
+    produce: textos que no tapan los botones de la aplicación
+    verifica: [VC-F02]
+  - id: color-y-sonido
+    accion: Aplicar un look de color único con la luz de la cara pareja y, si hay voz, ecualizarla por bandas medidas, con de-esser y compresión, y nivelar a {{sonoridad}} LUFS
+    produce: imagen y sonido coherentes de principio a fin
+    verifica: [VC-C11, VC-A01, VC-A02, VC-A05, VC-A06, VC-W03]
+  - id: musica-envolvente
+    si: {musica: bajo_la_voz}
+    accion: Escribir la envolvente de la música con su fondo, sus picos en las pausas y sus valles donde la voz es débil
+    produce: una música que acompaña sin tapar
+    verifica: [VC-S01]
+  - id: efectos-puntuales
+    si: {efectos_de_voz: puntuales}
+    accion: Poner el eco en las ideas clave y, si aporta, la frase de época, con la música casi fuera ahí
+    produce: ideas clave que se quedan y una voz que sigue clara
+    verifica: [VC-S02]
+  - id: textos
+    accion: Poner gráficos, rótulos, subtítulos (quemados, en archivo aparte o ninguno, según la decisión de subtítulos) y, si los lleva, capítulos, revisando su ortografía, con la tipografía de la identidad y sincronizados con la voz o, sin voz, con los acentos de la música
+    produce: textos legibles que dicen lo mismo que la voz en el momento en que lo dice
+    verifica: [VC-C12, VC-C13, VC-C29]
+  - id: subtitulos-aparte
+    si: {subtitulos: archivo}
+    accion: Escribir el archivo de subtítulos desde la transcripción por palabra del render final y entregarlo con ese video
+    produce: subtítulos que la plataforma ofrece y que calzan con la voz
+    verifica: [VC-T01]
+  - id: segunda-pantalla
+    si: {segunda_pantalla: si}
+    accion: Entregar la línea de tiempo del video final a quien arma la segunda pantalla, poner su QR según sus ventanas y, cada vez que cambie el audio, pedir que regenere la huella
+    produce: un sitio que se sincroniza con el video y un QR que se lee sin tapar nada
+    verifica: [VC-P02, VC-P03, VC-P04]
+  - id: control-de-calidad
+    accion: Renderizar con tope de memoria y en la GPU, y pasar la puerta de calidad (diálogo, continuidad, destellos, orillas, audio, subtítulos, formato, duración y lo que tenía la versión anterior); cada problema se corrige con una prueba
+    produce: un borrador que cumple la pauta
+    verifica: [VC-C14, VC-C15, VC-C16, VC-Q01, VC-Q02, VC-Q03, VC-Q04, VC-Q05, VC-Q06, VC-Q07, VC-Q08]
+  - id: revisar-y-entregar
+    accion: Mostrar el borrador a la persona, registrar sus cambios y entregar solo con su visto bueno
+    produce: el video final aprobado
+    verifica: [VC-C17]
+  - id: subir
+    si: {publicacion: plataforma_video}
+    accion: Preparar el archivo para la plataforma y subirlo no listado con la declaración de IA; la persona lo hace público
+    produce: el enlace no listado para revisar y compartir
+    verifica: [VC-P01]
+  - id: redes
+    si: {publicacion: redes}
+    accion: Preparar el archivo según la especificación escrita de la red, con el gancho en el primer cuadro, y entregárselo a la persona para que lo suba
+    produce: un archivo listo para la red
+    verifica: [VC-P05]
 
 ficha:
   nombre: Producción de video con calidad de cine
@@ -675,7 +1101,7 @@ ficha:
       pico real, subtítulos, formato, duración) contra la pauta y falla si algo no cumple. Los renders pesados corren
       con tope de memoria.
     decisiones:
-      - "Capa por capa: no se graba sin guion técnico aprobado, ni se monta sin tomas elegidas, ni se entrega sin control de calidad"
+      - "Capa por capa: no se graba sin guion técnico aprobado (con una presentación ya grabada, sin el plan de edición aprobado), ni se monta sin tomas elegidas, ni se entrega sin control de calidad"
       - "La IA pregunta de a una pregunta, siempre con una respuesta sugerida, y la persona la acepta, la cambia o la reemplaza"
       - "Se pregunta por el efecto (qué debe sentir y hacer quien lo ve) y por referentes y antirreferentes, no por la técnica"
       - "Las tomas se eligen con mediciones, y la persona escucha la comparación antes de decidir"
@@ -703,9 +1129,14 @@ ficha:
       - "Antipatrón: información sin emoción; si al terminar el video no queda nada que sentir, aprender o compartir, el guion narrativo no está"
       - "Antipatrón: escribir el guion pensando en efectos antes de tener la historia"
       - "La apertura es de uno de estos tipos: espectáculo, contradicción, lo que está en juego, misterio o personaje; nunca contexto ni presentación"
-      - "Dos relojes con una sola conversión: el guion, la voz y el montaje se escriben en segundos de la voz original"
-      - "Lo que se mide en el render (acentos de la música, puerta de calidad, fundidos, segundos que se le reportan a la persona) va en segundos del video: la voz original dividida por la aceleración"
-      - "Una toma se corta en el silencio que sigue a la última sílaba, nunca antes; si una palabra quedó débil en la toma, se realza solo esa palabra con rampas cortas y se le despeja el sonido alrededor"
+      - "Dos relojes con una sola conversión: guion, voz y montaje van en segundos de la voz que manda (la original; con voz de archivo, la editada). Cada toma se acelera a su ritmo al armar la maestra (que ya la trae así); después todo pasa al video con una sola aceleración global"
+      - "Lo que se percibe manda: el ritmo de la voz se mide en sílabas por segundo de voz activa (sin las pausas de más de {{respiro_maximo}}), no por el factor de aceleración; el ritmo de referencia es la mediana de las demás frases, sin la que se mide"
+      - "Las sílabas se cuentan como se dicen dentro de cada palabra (una sigla, letra por letra; dos vocales fuertes juntas o una débil con tilde, dos sílabas), sin unir vocales entre palabras"
+      - "Con voz, la ventana de cada frase va desde donde entra hasta donde entra la siguiente menos {{pausa_minima}} (la última, hasta la duración menos esa pausa); sus segundos máximos de habla son el largo de la ventana con las pausas internas incluidas"
+      - "Abrir espacio en la línea de tiempo corre junto todo lo que viene después (voz, cortes, textos, ecos, música y efectos) y cada corte vuelve a su acento; lo que va antes no se toca"
+      - "Lo que se mide en el render (acentos de la música, puerta de calidad, fundidos, segundos que se le reportan a la persona) va en segundos del video: los de la voz divididos por la aceleración"
+      - "Una toma se corta en el silencio que sigue a la última sílaba, nunca antes, y empieza antes del arranque suave de su primera consonante (una «s» o una «f» suena antes de lo que marca el transcriptor)"
+      - "Si una palabra quedó débil en la toma, se realza solo esa palabra con rampas cortas y se le despeja el sonido alrededor"
       - "La voz de locutor es la toma limpia con una ecualización de presencia fija aprobada por la persona; los efectos son puntuales"
       - "Cortar al ritmo no autoriza a romper una toma: si el corte se mueve a un acento, el tramo siguiente de la misma toma se mueve con él y la retoma donde quedó"
       - "El montaje es un archivo de datos versionado; una prueba sin videos ni red lo valida en cada cambio, y el render solo lo lee"
@@ -721,16 +1152,52 @@ ficha:
       - "Una toma en mano se estabiliza como un gimbal: se siguen puntos del fondo cuadro a cuadro y se estima su movimiento (traslación, giro y escala) descartando los que no calzan a {{ajuste_fondo}}"
       - "El movimiento estimado se suaviza con una gaussiana de {{suavizado_estabilizacion_s}} s y se corrige con una sola transformación acotada para no dejar bordes vacíos, en vez de un estabilizador que pide zoom excesivo"
       - "Un render pesado corre con tope de memoria y se detiene por su identificador de proceso, nunca por un patrón que pueda matar otros"
+      - "Los renders y el trabajo pesado usan la GPU siempre que se pueda (decodificar y comprimir por hardware, procesar la imagen en la GPU); lo que no puede ir ahí se dice y se optimiza en la CPU. Un render en la CPU con la GPU ociosa tardaba seis veces más"
+      - "La voz se ecualiza por equilibrio frecuencial: la sensación se traduce a una banda y se mide la energía por banda antes y después, en vez de barrer buscando resonancias"
+      - "Primero se ecualiza lo correctivo y después el carácter, con anchos de banda medianos o amplios; los estrechos suenan artificiales"
+      - "Mapa de la voz, graves y medios: pasa altos justo bajo su tono fundamental medido; grosor cerca de 200 Hz; caja cerca de 350 Hz (se baja si suena a cartón); calidez de 500 a 1000 Hz"
+      - "Mapa de la voz, agudos: garra de 1,5 a 3 kHz; de 4 a 5 kHz el brillo se vuelve agresivo y se baja; el brillo dulce se sube de 8 a 12 kHz en su lugar"
+      - "Para acelerar una voz se usa un estirador por segmentos superpuestos; el estirador de fase suena metálico en una voz que ya pasó por un supresor de ruido"
+      - "Los cortes de la voz caen en silencio con fundidos de {{fundido_de_corte}}, y los compresores ven venir la frase con {{anticipacion_compresor}} de anticipación: así el comienzo tras un corte no salta"
+      - "La música sube y baja con rampas de {{rampa_musica}}, nunca de golpe, y se agacha con la voz como llave"
+      - "Un tropiezo al comenzar (la persona dice el comienzo, se detiene y lo repite) se corta desde el comienzo que sí terminó: cortar solo la pausa deja la frase dicha dos veces"
+      - "La cámara se graba con exposición, ganancia y foco manuales y alta tasa de bits; con poca luz la imagen se ablanda y ningún filtro la recupera, así que primero se agrega luz"
+      - "La imagen de la cámara se limpia antes del color con un reductor de ruido temporal suave y un enfoque leve; uno fuerte deja la piel de cera"
+      - "La compresión final usa el codificador de la GPU en su perfil de mayor calidad, con calidad constante y cuantización adaptativa espacial y temporal"
+      - "Un render que falla a mitad no puede parecer terminado: la cadena del render propaga el error de cada etapa y la puerta de calidad comprueba que el archivo tenga imagen y sonido"
+      - "El encuadre de una persona se calcula con el borde de su pelo medido en la imagen, no estimado desde la cara; si la cabeza no cabe con aire, se abre el plano"
+      - "El fondo de una toma a cámara se desenfoca de forma gradual: nítido en un óvalo que incluye la cabeza y el pelo, y creciendo por niveles finos ({{escalon_desenfoque}}) hasta {{desenfoque_fondo}} recién en la esquina más lejana"
+      - "La luz de la cara se empareja con un tramo de referencia aprobado por la persona: ganancia por canal medida en la piel, acotada y con rampa lenta, aplicada solo sobre la persona ({{correccion_de_luz}})"
       - "Antipatrón: ajustar los cortes al ritmo moviendo solo el corte; la toma salta hacia adelante o vuelve atrás y la persona lo nota de inmediato"
       - "Antipatrón: subir la voz hasta distorsionar para que se entienda una palabra; se baja todo lo que la rodea"
       - "Antipatrón: confiar en que un video ya editado es una sola toma; trae costuras y cuadros negros"
       - "Antipatrón: cortar en trozos un video ya editado que alterna dos lugares; el montaje va y vuelve entre ellos y se ve como cortes sin razón. Cada lugar sale una vez, en una toma continua, y el relato avanza"
       - "Antipatrón: dar por bueno un render porque el control de calidad de formato y audio pasó; el diálogo y la continuidad también se miden"
+      - "Antipatrón: realzar los graves bajo el tono fundamental para dar grosor; sube el rumor y no el cuerpo de la voz"
+      - "Antipatrón: cambiar un filtro de audio por otro sin medir la sonoridad antes y después; una unidad mal convertida (factor por decibeles) bajó la voz 12 dB y dejó la música encima"
+      - "Antipatrón: grabar con un supresor de ruido agresivo; deja artefactos metálicos que ninguna ecualización deshace"
+      - "Antipatrón: un desenfoque de fondo con dos o tres niveles que llega al máximo cerca de la persona; se ven escalones y se siente agresivo"
+      - "Antipatrón: limpiar el ruido con una puerta que corta bajo un umbral; se come las consonantes suaves del comienzo de cada frase. Se usa un reductor de ruido que no agrega desfase"
+      - "Antipatrón: guardar la elección de la persona (en una página de escucha o de comparación) solo en su navegador; quien edita no la puede leer y hay que pedírsela de nuevo"
+      - "Las páginas de escucha o de comparación muestran cada opción en su contexto (original y cambiado) y dejan la elección donde quien edita la lee, o le dan a la persona un texto corto para copiar"
+      - "Si la música parece fuerte, primero se mide la voz sola antes y después de su cadena: casi siempre es la voz la que bajó. Cada capa del sonido (voz, efectos, música) tiene su propia pista y su nivel, y ninguna se sube para compensar otra"
+      - "Todo texto que va a un formato con códigos (etiquetas de subtítulos, filtros de texto del render) se escapa: una barra o dos puntos sin escapar rompen la etiqueta y dejan código en pantalla o detienen el render"
+      - "Las transiciones a blanco o a negro duran al menos {{transicion_minima}}; más cortas se ven como un destello"
+      - "La transcripción de la puerta de calidad lleva tiempo por palabra; una transcripción sin marcas se salta frases y da falsos negativos"
+      - "Las pruebas de la composición usan un cuadro y datos reales de una toma (sus tipos y tamaños), y la línea de tiempo se prueba con elementos en el segundo 0 y en el último; los valores sintéticos dejaron pasar un render sin imagen"
+      - "Cada versión nueva parte de la anterior: la puerta compara su lista de elementos (rótulos, logos, textos, efectos, firma) con la de la versión anterior y lo que falta se decide, nunca se pierde por omisión"
+      - "Cada render es una versión numerada que no sobrescribe a la anterior; a la persona se le muestra en su pantalla con la lista de lo que cambió y por qué"
+      - "Si un render no cabe en el tope de memoria, se divide (imagen y sonido aparte, o por tramos) y se junta sin recomprimir; el tope no se sube sin decírselo a la persona"
+      - "El montaje se puede exportar a un formato de intercambio de líneas de tiempo (OTIO) para abrirlo en un editor; el archivo de datos sigue siendo la fuente de verdad"
+      - "Un efecto de lente (separación de color, distorsión) deja las orillas del cuadro sin un canal: se recorta o se escala después del efecto, y la puerta revisa las orillas"
     invariantes:
       - "Ninguna palabra de la voz la escribe la IA sin que la persona la diga o la apruebe"
       - "Nunca se sintetiza ni se clona la voz de la persona; acelerar sin cambiar el tono, hasta {{aceleracion_maxima}}×, no cambia lo que dijo"
-      - "El guion cabe en {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto (contando las palabras como se dicen) antes de grabar"
+      - "Un guion que se va a grabar cabe en {{duracion_s}} s menos los fundidos a {{palabras_por_minuto}} palabras por minuto (contando las palabras como se dicen) antes de grabar; sin voz, el texto en pantalla cabe a {{caracteres_por_segundo}} caracteres por segundo"
       - "La voz, los subtítulos y los textos en pantalla van en {{idioma}}"
+      - "Cada frase, corte, texto en pantalla, eco, cambio de la música y efecto tiene su segundo exacto de entrada y salida en una sola línea de tiempo maestra; ninguno lleva un tiempo escrito por su cuenta"
+      - "Ninguna frase grabada o acelerada por su cuenta suena más de {{tolerancia_ritmo}} más rápida que la mediana de las demás, en sílabas por segundo de voz activa; con voz de archivo y una sola aceleración pareja, el ritmo es el de la persona"
+      - "Cada toma se acelera (o no) lo justo para sonar a ese ritmo, sin pasar {{aceleracion_maxima}}×; si así no cabe en su ventana se mueve la línea de tiempo o se cambia el texto, nunca se apura esa frase por sobre la tolerancia"
       - "Ninguna toma ni material original se modifica, se borra ni se sobrescribe"
       - "No aparecen nombres ni datos de terceros sin su consentimiento, ni credenciales en pantalla; las caras siguen la opción de protagonista (sin personas: nadie reconocible, aunque consienta)"
       - "El render dura como máximo {{duracion_s}} s a {{resolucion}} y {{cuadros_por_segundo}} cuadros por segundo"
@@ -740,16 +1207,19 @@ ficha:
       - "Cada momento del guion técnico tiene una intención escrita en las notas de dirección"
       - "Cada momento del guion técnico declara su plano (tamaño y angulación) y quién habla con su marca de voz, o que es silencio"
       - "Nunca hay más de {{repeticion_planos}} seguidos con el mismo tamaño y la misma angulación"
-      - "Ningún texto en pantalla repite literalmente lo que dice la voz, salvo la frase eje, los subtítulos y los rótulos de capítulo"
-      - "El video tiene un motivo visual que aparece al inicio, se repite y cierra"
+      - "Ningún texto en pantalla repite literalmente lo que dice la voz, salvo la frase eje, los subtítulos, los rótulos de capítulo y las láminas de una presentación grabada (la persona las lee a propósito)"
+      - "Un video guionizado tiene un motivo visual que aparece al inicio, se repite y cierra; en una presentación grabada, el lenguaje visual son las láminas y el modo de enfocarlas"
       - "La imagen generada con IA solo cubre planos que no se pueden grabar, sin personas, y el video lo declara en pantalla"
-      - "Cada palabra del guion se oye completa en el render: la transcripción la encuentra con al menos {{palabra_dicha}} (secuencia de letras) y no como un comienzo cortado"
+      - "Con voz, cada palabra del guion se oye completa en el render: la transcripción la encuentra con al menos {{palabra_dicha}} (secuencia de letras) y no como un comienzo cortado"
       - "Ningún tramo salta ni vuelve atrás dentro de la misma toma, ni muestra un cuadro de otra toma en sus bordes"
-      - "Una toma que ya salió no vuelve después de otra"
+      - "Una toma que ya salió no vuelve después de otra, salvo la toma base tras un parche declarado y las fuentes paralelas de una misma grabación (cámara y pantalla sincronizadas)"
       - "Ningún tramo pide a su fuente más de lo que dura; la imagen nunca se congela más de {{congelado_maximo}}"
       - "No hay cuadros negros fuera de los fundidos ni cambios de plano fuera de los cortes y transiciones del montaje"
       - "No hay más de {{destellos_por_segundo}} destellos por segundo"
       - "Ninguna toma en mano tiembla más de {{temblor_maximo}} una vez estabilizada"
+      - "La cabeza de la persona nunca queda cortada por el encuadre"
+      - "Ningún texto en pantalla (gráficos, rótulos, láminas, subtítulos) lleva faltas de ortografía, salvo que la persona apruebe dejar una suya"
+      - "Ningún corte suena como un golpe: el comienzo de una frase no sale más fuerte que el resto de ella y la música nunca cambia de nivel de un instante a otro"
       - "Se publica o entrega solo el archivo que pasó la puerta de calidad, o su copia escalada para la plataforma hecha desde ese mismo archivo sin cambiar la imagen ni el audio"
 
 conformidad:
@@ -768,9 +1238,9 @@ conformidad:
     entonces: tiene una frase eje en palabras de la persona, aprobada por ella
   - id: VC-C04
     titulo: El guion cabe
-    dado: un guion con más palabras de las que caben en la duración al ritmo fijado
+    dado: un guion con más palabras de las que caben en la duración al ritmo fijado (sin voz, más caracteres de texto en pantalla de los que se leen)
     cuando: se valida el guion
-    entonces: falla y dice cuántas palabras sobran
+    entonces: falla y dice cuántas palabras sobran (sin voz, cuántos caracteres)
   - id: VC-C05
     titulo: Gancho al inicio
     cuando: se revisa el guion técnico
@@ -819,7 +1289,7 @@ conformidad:
   - id: VC-C15
     titulo: Render con tope
     cuando: se renderiza
-    entonces: el proceso corre con un tope de memoria y sin intercambio a disco, y si lo pasa muere solo él
+    entonces: el proceso corre con un tope de memoria de {{tope_de_memoria}} y sin intercambio a disco, y si lo pasa muere solo él
   - id: VC-C16
     titulo: Defecto con prueba
     dado: un defecto encontrado en un borrador
@@ -836,7 +1306,7 @@ conformidad:
     entonces: falla y nombra el momento
   - id: VC-C19
     titulo: Mostrar, no decir
-    dado: un texto en pantalla que repite 3 o más palabras seguidas de la voz y no es la frase eje, un subtítulo ni un rótulo de capítulo
+    dado: un texto en pantalla que repite 3 o más palabras seguidas de la voz y no es la frase eje, un subtítulo, un rótulo de capítulo ni una lámina de una presentación grabada
     cuando: se revisan los gráficos contra el guion
     entonces: se marca para cambiarlo por algo que lo pruebe o lo concrete
   - id: VC-C20
@@ -862,14 +1332,34 @@ conformidad:
     entonces: están escritos el gancho y la pregunta que abre, la necesidad (por qué verlo ahora) y el llamado a la acción, y la persona los aprobó
   - id: VC-C25
     titulo: Variedad de planos
-    dado: más de {{repeticion_planos}} seguidos con el mismo tamaño de plano y la misma angulación
+    dado: más de {{repeticion_planos}} seguidos con el mismo tamaño de plano y la misma angulación (en una presentación, persona, plano compartido, lámina, detalle y tarjeta cuentan como tipos distintos)
     cuando: corre la prueba del montaje
     entonces: falla y nombra los tramos
+  - id: VC-C26
+    titulo: Línea de tiempo sin descuadres
+    dado: una línea de tiempo con dos frases (sin voz, dos textos en pantalla) que se montan, algo que pasa del final, o un capítulo que no entra en {{ventana_de_capitulo}} de la frase que lo responde (medida en segundos de la maestra)
+    cuando: corre la prueba de la línea de tiempo
+    entonces: falla y dice qué se descuadra y en qué segundos del video
+  - id: VC-C30
+    titulo: Ecos y picos en su aire
+    dado: un eco que empieza antes del final de su frase, que termina más de {{holgura_eco}} después de ese final o que entra en la frase siguiente, o un pico de música que tapa más de {{roce_de_pico}} de una frase (medidos en segundos de la maestra)
+    cuando: corre la prueba de la línea de tiempo
+    entonces: falla y dice qué se descuadra y en qué segundos del video; el eco suena en el aire que deja su frase y se apaga antes de la siguiente
+  - id: VC-C27
+    titulo: Ritmo parejo
+    dado: un video con frases grabadas o aceleradas por separado y una que suena más de {{tolerancia_ritmo}} más rápida que la mediana de las demás (por ejemplo, porque se aceleró para caber en su espacio)
+    cuando: corre la prueba de la línea de tiempo
+    entonces: falla, nombra la frase y dice sus sílabas por segundo y las de las demás
+  - id: VC-C28
+    titulo: Cada frase se graba con su ventana
+    dado: un video con voz grabada y una frase que se va a grabar o regrabar
+    cuando: se prepara la guía de lectura y cuando llega la toma
+    entonces: la guía dice desde y hasta qué segundo va la frase y cuántos segundos de habla caben a su ritmo, y la toma que no cabe se avisa al llegar, antes de grabar la siguiente
   - id: VC-M01
     titulo: Sin saltos ni retrocesos
     dado: dos tramos adyacentes en la línea de tiempo, de la misma toma, donde el segundo no empieza a {{continuidad}} de donde terminó el primero
     cuando: corre la prueba del montaje
-    entonces: falla y dice en qué segundo la toma salta o vuelve atrás y cuánto; más de {{otro_plano}} adelante se acepta como otro plano
+    entonces: falla y dice en qué segundo la toma salta o vuelve atrás y cuánto; más de {{otro_plano}} adelante se acepta como otro plano, y un salto adelante también si es un corte de limpieza escrito con su motivo (pausa, tropiezo, repetición) donde cambia el tipo de plano
   - id: VC-M02
     titulo: Una toma por tramo
     dado: un tramo que cruza una costura de su fuente, o cuyo inicio o fin queda más cerca de una costura que el margen ({{margen_costura}})
@@ -883,11 +1373,11 @@ conformidad:
   - id: VC-M04
     titulo: Cortes en el acento
     dado: un corte entre dos tramos de material grabado con cámara (no generado ni lámina) a más de {{tolerancia_acento}} de un acento de la música
-    cuando: corre la prueba del montaje con cortes al ritmo de la música (respuesta {{ritmo_cortes}}; con «no» la regla no aplica)
+    cuando: corre la prueba del montaje; la regla rige solo si la respuesta a cortar al ritmo de la música es «si» (en este video, «{{ritmo_cortes}}»)
     entonces: falla y dice el segundo del corte
   - id: VC-M06
     titulo: Sin ida y vuelta
-    dado: una toma (el trozo entre dos costuras; en una grabación sin costuras, cada plano separado por un salto de más de {{otro_plano}}) que vuelve a salir después de un tramo de otra toma
+    dado: una toma (el trozo entre dos costuras; sin costuras, cada plano separado por un salto de más de {{otro_plano}}) que vuelve a salir después de un tramo de otra toma, fuera de las excepciones de la invariante (base tras un parche, fuentes paralelas)
     cuando: corre la prueba del montaje
     entonces: falla y dice en qué segundo vuelve y en cuál había salido
   - id: VC-M05
@@ -902,17 +1392,17 @@ conformidad:
     entonces: falla y nombra la palabra y la frase
   - id: VC-Q02
     titulo: Sin congelados
-    dado: un render con la imagen quieta más de {{congelado_maximo}} fuera de un plano fijo declarado en el montaje
+    dado: un render con la imagen quieta más de {{congelado_maximo}} fuera de un plano fijo declarado en el montaje (una lámina, su placa limpia o una tarjeta son planos fijos)
     cuando: pasa la puerta de calidad
     entonces: falla y dice desde qué segundo
   - id: VC-Q03
     titulo: Sin negros escondidos
-    dado: un render con un cuadro negro (más del 98 % de los píxeles bajo el 10 % de brillo) fuera de los fundidos
+    dado: un render con un cuadro negro (más del 98 % de los píxeles bajo {{brillo_de_negro}}) fuera de los fundidos y de los planos que el montaje declara oscuros (una tarjeta o una lámina de fondo negro)
     cuando: pasa la puerta de calidad
     entonces: falla y dice el segundo
   - id: VC-Q04
     titulo: Solo los cortes del montaje
-    dado: un cambio de plano detectado a más de {{tolerancia_corte}} de un corte o una transición del montaje
+    dado: un cambio de plano detectado a más de {{tolerancia_corte}} de un corte, una transición o un cambio de lámina escritos en el montaje
     cuando: pasa la puerta de calidad
     entonces: falla y dice el segundo
   - id: VC-Q05
@@ -925,5 +1415,52 @@ conformidad:
     dado: un render con cualquier problema de la pauta
     cuando: termina el comando de render
     entonces: termina con error y el render no se sube ni se entrega
+
+  - id: VC-A01
+    titulo: Voz ecualizada por bandas
+    dado: un video con voz
+    cuando: se arma la cadena de la voz
+    entonces: el pasa altos queda bajo el tono fundamental medido, ningún realce cae bajo ese fundamental y queda registrada la energía por banda antes y después
+  - id: VC-A02
+    titulo: Voz acelerada sin metal
+    dado: una voz acelerada
+    cuando: se arma la voz
+    entonces: se usa un estirador por segmentos superpuestos y la aceleración no pasa de {{aceleracion_maxima}}×
+  - id: VC-W01
+    titulo: Cabeza completa
+    dado: un plano de la persona y el borde de su pelo medido en ese cuadro
+    cuando: corre la prueba del montaje
+    entonces: el encuadre contiene el pelo con aire sobre él, o se abre el plano
+  - id: VC-W03
+    titulo: Fondo suave y luz pareja
+    dado: una toma a cámara
+    cuando: se compone el cuadro
+    entonces: el óvalo de la persona (con el pelo) queda nítido, el desenfoque sube sin escalones hasta {{desenfoque_fondo}} en la esquina más lejana y la luz de la cara se acerca a la del tramo de referencia con una corrección de {{correccion_de_luz}}
+
+  - id: VC-A05
+    titulo: Cortes sin golpe
+    dado: una frase que empieza después de un corte o de un silencio, y un cambio de nivel de la música
+    cuando: se arma la mezcla
+    entonces: el primer instante de la frase no suena más de {{golpe_de_comienzo}} sobre el resto de ella (compresores con {{anticipacion_compresor}} de anticipación) y la música cambia de nivel en una rampa de {{rampa_musica}} o más, sin cambiar más de {{paso_de_musica}}
+  - id: VC-A06
+    titulo: La voz no se pierde al cambiar la cadena
+    dado: un cambio en la cadena de la voz (un filtro, un compresor, una unidad)
+    cuando: se prueba la cadena
+    entonces: se mide la sonoridad de la voz sola antes y después del cambio y falla si cambió más de {{nivel_igual}} sin que se haya pedido
+  - id: VC-C29
+    titulo: Sin erratas en pantalla
+    dado: un texto en pantalla (gráfico, rótulo, lámina o subtítulo) con una palabra mal escrita
+    cuando: se revisan los textos antes del render
+    entonces: se nombra la palabra y dónde aparece, y se corrige o queda la aprobación de la persona para dejarla
+  - id: VC-Q07
+    titulo: Orillas limpias
+    dado: un render con una fila o columna del borde que se separa de su vecina más de {{orilla_maxima}}
+    cuando: pasa la puerta de calidad
+    entonces: falla y dice el borde y el segundo
+  - id: VC-Q08
+    titulo: Nada se pierde entre versiones
+    dado: una versión nueva del video y la lista de elementos (rótulos, logos, textos, efectos, firma) de la anterior
+    cuando: pasa la puerta de calidad
+    entonces: cada elemento que falta en la nueva está escrito como quitado a propósito, o falla y lo nombra
 
 referencias: []
