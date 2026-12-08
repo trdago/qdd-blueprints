@@ -28,7 +28,7 @@
 #   qdd modules approve produccion-audiovisual
 id: produccion-audiovisual
 nombre: Producción audiovisual con calidad de cine
-version: 3.0.0
+version: 4.0.0
 requiere_qdd: 2.8.0
 licencia: MIT
 descripcion: >
@@ -321,9 +321,6 @@ constantes:
   - id: respiracion_bajo_la_voz
     valor: "entre 6 y 65 dB bajo la voz"
     por_que: más cerca de la voz es habla; más lejos ya es silencio
-  - id: respiracion_natural
-    valor: "10 dB menos"
-    por_que: baja la respiración lo justo para que no distraiga y la voz siga sonando humana
   - id: pausa_minima
     valor: "0,3 s"
     por_que: con menos aire entre dos frases se oyen pegadas, como si la segunda interrumpiera a la primera
@@ -609,36 +606,6 @@ preguntas:
             entonces: empieza después de la palabra y se apaga antes de la siguiente
       - valor: ninguno
         descripcion: Solo la voz limpia de locutor.
-
-  - id: limpieza_de_voz
-    pregunta: ¿Qué tan estricta es la limpieza de la voz, además de la cadena de diálogo?
-    ayuda: Lo estricto suena a estudio; lo natural deja a la persona más cercana. En ningún caso se mueve un tiempo del video.
-    por_defecto: estricta
-    opciones:
-      - valor: estricta
-        descripcion: Se silencian las respiraciones y las muletillas («eh», «em») que la persona elige escuchándolas.
-        decisiones:
-          - "Una respiración es un tramo sin tono, grave ({{respiracion_grave}}), {{respiracion_bajo_la_voz}}, de {{respiracion_minima}} o más y a más de {{margen_de_palabra}} de toda palabra"
-          - "El transcriptor no escribe las muletillas: se las come dentro de la palabra vecina. Se buscan por el sonido, una vocal sostenida con tono y espectro estables de {{muletilla_minima}} o más"
-          - "El detector no distingue una muletilla de una vocal que la persona alarga al hablar: se le muestra cada candidata en su contexto, original y sin ella, y solo se quitan las que elige"
-          - "Lo quitado se reemplaza por silencio del mismo largo con {{fundido_de_silencio}} hacia adentro; si se ve la boca, la muletilla debe ser corta o caer en un plano sin la persona"
-        invariantes:
-          - "Ninguna limpieza mueve un tiempo del video: el audio limpio dura exactamente lo mismo que el original"
-        conformidad:
-          - id: VC-A03
-            titulo: Respiración fuera, palabras intactas
-            dado: una respiración entre dos palabras y una «s» aguda en el mismo lugar en otra prueba
-            cuando: se limpia la voz
-            entonces: la respiración queda en silencio, la «s» y las palabras quedan intactas y el largo no cambia
-          - id: VC-A04
-            titulo: Muletillas elegidas por la persona
-            dado: las muletillas candidatas
-            cuando: se limpia la voz
-            entonces: solo se silencian las que la persona marcó escuchando el original y la versión sin ellas
-      - valor: natural
-        descripcion: Las respiraciones quedan con {{respiracion_natural}} y las muletillas quedan.
-      - valor: ninguna
-        descripcion: Solo la cadena de diálogo.
 
   - id: segunda_pantalla
     pregunta: ¿El video lleva una segunda pantalla (un sitio en el celular que se sincroniza con lo que se ve)?
@@ -987,10 +954,10 @@ pasos:
     produce: una toma elegida por frase con su porqué
     verifica: [VC-C08, VC-C27, VC-C28]
   - id: limpiar-voz
-    si: {limpieza_de_voz: estricta}
-    accion: Silenciar las respiraciones, mostrarle a la persona las muletillas candidatas en su contexto (original y sin ella) y silenciar las que elige, sin mover ningún tiempo
+    si: {voz: [grabada, archivo, ambas]}
+    accion: Silenciar las respiraciones, mostrarle a la persona las muletillas candidatas en su contexto (original y sin ella) y silenciar las que elige, sin mover ningún tiempo; una pieza derivada sale de la voz ya limpia y revisa las candidatas de sus tramos
     produce: una voz de estudio que sigue calzando con la imagen
-    verifica: [VC-A03, VC-A04]
+    verifica: [VC-A03, VC-A04, VC-A07]
   - id: imagen
     accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento; con más de un lugar o día de grabación, primero el plan de rodaje
     produce: el material de imagen listo para el montaje
@@ -1158,6 +1125,12 @@ ficha:
       - "Mapa de la voz, graves y medios: pasa altos justo bajo su tono fundamental medido; grosor cerca de 200 Hz; caja cerca de 350 Hz (se baja si suena a cartón); calidez de 500 a 1000 Hz"
       - "Mapa de la voz, agudos: garra de 1,5 a 3 kHz; de 4 a 5 kHz el brillo se vuelve agresivo y se baja; el brillo dulce se sube de 8 a 12 kHz en su lugar"
       - "Para acelerar una voz se usa un estirador por segmentos superpuestos; el estirador de fase suena metálico en una voz que ya pasó por un supresor de ruido"
+      - "La limpieza de la voz es parte del estándar de la marca, no una opción: todo video con voz sale con las respiraciones y las muletillas elegidas silenciadas, aunque nadie lo pida"
+      - "Con voz, una respiración es un tramo sin tono, grave ({{respiracion_grave}}), {{respiracion_bajo_la_voz}}, de {{respiracion_minima}} o más y a más de {{margen_de_palabra}} de toda palabra"
+      - "El transcriptor no escribe las muletillas: se las come dentro de la palabra vecina. Se buscan por el sonido, una vocal sostenida con tono y espectro estables de {{muletilla_minima}} o más"
+      - "El detector no distingue una muletilla de una vocal que la persona alarga al hablar: se le muestra cada candidata en su contexto, original y sin ella, y solo se quitan las que elige"
+      - "Lo quitado se reemplaza por silencio del mismo largo con {{fundido_de_silencio}} hacia adentro; si se ve la boca, la muletilla debe ser corta o caer en un plano sin la persona"
+      - "Una pieza derivada (un reel, un recorte, un avance) sale de la voz ya limpia de su fuente; antes de su render se revisan con la persona las candidatas que caen en sus tramos y su elección queda también para la fuente"
       - "Los cortes de la voz caen en silencio con fundidos de {{fundido_de_corte}}, y los compresores ven venir la frase con {{anticipacion_compresor}} de anticipación: así el comienzo tras un corte no salta"
       - "La música sube y baja con rampas de {{rampa_musica}}, nunca de golpe, y se agacha con la voz como llave"
       - "Un tropiezo al comenzar (la persona dice el comienzo, se detiene y lo repite) se corta desde el comienzo que sí terminó: cortar solo la pausa deja la frase dicha dos veces"
@@ -1219,6 +1192,7 @@ ficha:
       - "Ninguna toma en mano tiembla más de {{temblor_maximo}} una vez estabilizada"
       - "La cabeza de la persona nunca queda cortada por el encuadre"
       - "Ningún texto en pantalla (gráficos, rótulos, láminas, subtítulos) lleva faltas de ortografía, salvo que la persona apruebe dejar una suya"
+      - "Ninguna limpieza mueve un tiempo del video: el audio limpio dura exactamente lo mismo que el original"
       - "Ningún corte suena como un golpe: el comienzo de una frase no sale más fuerte que el resto de ella y la música nunca cambia de nivel de un instante a otro"
       - "Se publica o entrega solo el archivo que pasó la puerta de calidad, o su copia escalada para la plataforma hecha desde ese mismo archivo sin cambiar la imagen ni el audio"
 
@@ -1437,6 +1411,21 @@ conformidad:
     cuando: se compone el cuadro
     entonces: el óvalo de la persona (con el pelo) queda nítido, el desenfoque sube sin escalones hasta {{desenfoque_fondo}} en la esquina más lejana y la luz de la cara se acerca a la del tramo de referencia con una corrección de {{correccion_de_luz}}
 
+  - id: VC-A03
+    titulo: Respiración fuera, palabras intactas
+    dado: una respiración entre dos palabras y una «s» aguda en el mismo lugar en otra prueba
+    cuando: se limpia la voz
+    entonces: la respiración queda en silencio, la «s» y las palabras quedan intactas y el largo no cambia
+  - id: VC-A04
+    titulo: Muletillas elegidas por la persona
+    dado: las muletillas candidatas
+    cuando: se limpia la voz
+    entonces: solo se silencian las que la persona marcó escuchando el original y la versión sin ellas
+  - id: VC-A07
+    titulo: La pieza derivada hereda la limpieza
+    dado: un reel armado con tramos de un video con voz y una muletilla candidata dentro de uno de sus tramos
+    cuando: se arma su voz
+    entonces: sale de la voz limpia de la fuente, con las respiraciones en silencio, y la candidata se le mostró a la persona antes del render; si la eligió, queda en silencio en el reel y en la fuente
   - id: VC-A05
     titulo: Cortes sin golpe
     dado: una frase que empieza después de un corte o de un silencio, y un cambio de nivel de la música
