@@ -22,17 +22,23 @@
 # y en escalones, un golpe de saturación en cada corte, la música encima de la voz por una ganancia mal convertida,
 # respiraciones y muletillas, una errata en una lámina y un QR que tapaba lo que había debajo; y con la segunda pantalla
 # que se sincroniza con el audio y la ecualización de voz por equilibrio frecuencial.
+# Ampliado con tres reels verticales sacados de esa clase para invitar a verla (escenas elegidas por un arco, cortes
+# comprobados transcribiendo cada trozo, subtítulo con la palabra que se dice encendida, el cierre que eligió la persona
+# para su público y una tarjeta de llamado) y con lo que la persona oyó y vio: una palabra comida al comienzo de un trozo,
+# la cola de un «eh» pegada tras un corte, una sílaba de la frase anterior colada, subtítulos que se atrasaban segundos,
+# un «%» que detenía el render, una voz metálica por realzar agudos sobre un supresor de ruido y el subtítulo blanco que
+# se veía plano; y con el render en procesos paralelos que sale igual cuadro a cuadro que el de un solo proceso.
 #
 #   qdd blueprint add produccion-audiovisual
 #   qdd blueprint apply produccion-audiovisual
 #   qdd modules approve produccion-audiovisual
 id: produccion-audiovisual
 nombre: Producción audiovisual con calidad de cine
-version: 4.0.0
+version: 5.0.0
 requiere_qdd: 2.8.0
 licencia: MIT
 descripcion: >
-  Un video (un testimonio de un minuto o una clase grabada de diez) se produce por capas y cada capa se aprueba antes de pasar a la siguiente: la entrevista creativa
+  Un video (un testimonio de un minuto, una clase grabada de diez o un reel sacado de ella) se produce por capas y cada capa se aprueba antes de pasar a la siguiente: la entrevista creativa
   (propósito, público, qué debe sentir y hacer quien lo ve, referentes y antirreferentes), la frase eje, el guion
   literario, el guion técnico (qué se oye, qué se ve y qué texto aparece en cada momento), la grabación de la voz real
   con tomas elegidas por datos, la imagen, el montaje, el color, el sonido, los textos y el control de calidad con una
@@ -59,6 +65,8 @@ alcance:
     - "Limpieza de la voz sin mover ningún tiempo: respiraciones y muletillas elegidas por la persona, cortes sin golpes"
     - "Segunda pantalla: un sitio en el celular sincronizado con el audio y su QR dentro del video sin tapar nada"
     - "Grabación con software de captura (pantalla y cámara) con ajustes manuales, cuando la persona graba sola"
+    - "Piezas cortas (reels, avances) sacadas de un video largo ya editado: escenas elegidas por un arco, cortes comprobados oyéndolos, la limpieza de la fuente heredada y una serie con el mismo estilo"
+    - "Render en procesos paralelos en la GPU que sale igual, cuadro a cuadro, que el de un solo proceso"
   excluye:
     - "Voces sintéticas o clonadas y personas generadas por IA"
     - "La compra de licencias de música o material de archivo"
@@ -169,6 +177,25 @@ vocabulario:
     definicion: El resumen del audio del video con el que la segunda pantalla reconoce en qué segundo va; cambia con cualquier cambio del audio.
   - termino: anticipación
     definicion: Atrasar un poco la señal respecto de lo que mide un compresor, para que reaccione antes de que llegue el sonido.
+  - termino: pieza derivada
+    definicion: Un video corto (reel, avance, recorte) armado con frases de un video largo ya editado, casi siempre para invitar a verlo.
+  - termino: trozo
+    definicion: >
+      Una frase o un grupo de frases de la fuente que entra entero a una pieza derivada; se busca por su primera y su
+      última palabra cerca de un segundo de la fuente, nunca por tiempos escritos a mano.
+  - termino: arco de la pieza
+    definicion: >
+      El orden de los trozos de una pieza derivada: gancho (el dolor como pregunta), problema, consecuencia, prueba o
+      autoridad, giro o solución, invitación y cierre; no todos son obligatorios, el orden sí.
+  - termino: tarjeta de llamado
+    definicion: La pantalla final de una pieza derivada que dice qué hacer (ver el video completo) y dónde (el enlace en la descripción).
+  - termino: subtítulo por palabra
+    definicion: Un subtítulo quemado donde la palabra que se está diciendo se enciende en el color de acento y el resto del grupo queda en blanco.
+  - termino: pasada de estado
+    definicion: >
+      Un recorrido rápido y en orden de toda la línea de tiempo que anota, en el primer cuadro de cada tramo de render, lo
+      que depende de lo anterior (qué elemento está enfocado, dónde va el óvalo de la persona, en qué cuadro va cada
+      lector); cada proceso paralelo parte desde esa foto.
 
 parametros:
   - id: duracion_s
@@ -262,6 +289,21 @@ parametros:
     tipo: numero
     por_defecto: "17"
     ejemplos: ["15", "17", "20"]
+  - id: estilo_subtitulo
+    pregunta: ¿Cómo se ven los subtítulos quemados?
+    ayuda: >
+      «palabra» enciende en el color de acento la palabra que se dice (en un reel el blanco plano se vio sin vida);
+      «plano» es blanco con sombra, sobrio para una clase larga; «caja» va sobre una caja redondeada; «pop» hace crecer
+      cada palabra al entrar.
+    tipo: texto
+    por_defecto: "palabra"
+    ejemplos: ["palabra", "plano", "caja", "pop"]
+  - id: tarjeta_de_llamado
+    pregunta: ¿Qué dice la tarjeta final de una pieza derivada?
+    ayuda: Una acción y dónde hacerla, con la firma de la persona; dura lo que se tarda en leerla.
+    tipo: texto
+    por_defecto: "Mira la clase completa · link en la descripción"
+    ejemplos: ["Mira la clase completa · link en la descripción", "Inscríbete · link en la bio"]
 
 constantes:
   - id: pico_real
@@ -441,6 +483,21 @@ constantes:
   - id: cursor_quieto
     valor: "menos del 0,5 % de los píxeles cambia más de 20 (de 255) contra la placa limpia"
     por_que: un cursor ocupa menos que eso; un cambio mayor es la lámina que cambió de verdad y se tiene que ver
+  - id: desfase_del_transcriptor
+    valor: "hasta 0,6 s"
+    por_que: las marcas por palabra del transcriptor se corrieron hasta ese tiempo respecto de lo que se oye, y a veces marcan dos palabras pegadas sin hueco; un corte puesto solo con ellas se comió palabras y dejó pasar sílabas ajenas
+  - id: busca_silencio
+    valor: "0,2 s"
+    por_que: tras quitar una muletilla, su cola sigue sonando hasta ese tiempo después de donde el transcriptor marca su final; buscar el silencio más lejos se saltó la palabra siguiente
+  - id: equivalencia_render
+    valor: "50 dB de PSNR o más en cada cuadro, comparando cuadro por índice"
+    por_que: sobre 50 dB la diferencia es solo de la compresión y no se ve; comparar por marca de tiempo empareja cuadros distintos y muestra diferencias que no existen
+  - id: tarjeta_final
+    valor: "3,5 s"
+    por_que: alcanza para leer la acción, el lugar del enlace y la firma sin que quien mira deslice al siguiente video
+  - id: acercamiento_de_corte
+    valor: "1,15×"
+    por_que: tras un corte dentro de la misma toma, cambiar el tamaño del plano hace que el salto de la cabeza se lea como un plano nuevo; más se nota el reencuadre en una cámara web
 
 preguntas:
   - id: voz
@@ -656,7 +713,8 @@ preguntas:
         descripcion: Pantalla y cámara grabadas a la vez; el video alterna persona, lámina, detalle de la lámina, plano compartido y, si lleva capítulos, tarjetas de capítulo. Sin protagonista a cámara, solo láminas y sus detalles.
         decisiones:
           - "Se graba la clase completa con la voz del micrófono y, aparte, la cámara y la pantalla en sus propios archivos para poder reencuadrar; la voz de la edición sale de la pista del micrófono del archivo principal, porque la de los archivos aparte trae chasquidos y desfase"
-          - "La exposición de la cámara se calibra midiendo la cara, no la pared (con luz detrás, la cara queda oscura); los efectos en vivo (fondo desenfocado, recorte de la persona) no se graban: se graba la cámara limpia y se hacen en la edición, donde se pueden corregir"
+          - "La exposición de la cámara se calibra midiendo la cara, no la pared (con luz detrás, la cara queda oscura)"
+          - "Los efectos en vivo (fondo desenfocado, recorte de la persona, supresor de ruido del micrófono) no se graban: se graban la cámara y el micrófono limpios y se hacen en la edición, donde se pueden corregir"
           - "La composición del programa de captura corre en la GPU dedicada; en la integrada pierde cuadros apenas se suman filtros"
           - "El desfase de cada archivo aparte se mide contra la voz al inicio y al final de la grabación (los relojes de captura derivan) y queda escrito en el montaje"
           - "Los cambios de lámina se miden en la captura y quedan escritos, con los momentos en que la persona vuelve un instante a una lámina anterior"
@@ -723,6 +781,16 @@ preguntas:
         descripcion: En la imagen, con la pauta de lectura.
         decisiones:
           - "Los subtítulos salen de la transcripción por palabra del render, corregida con la lista de palabras mal escuchadas, y cambian con los cortes"
+          - "Se dibujan con el estilo {{estilo_subtitulo}}; en el estilo «palabra» se enciende la última palabra que ya empezó a sonar, con los tiempos que se oyen en el render, nunca los de la fuente"
+          - "Cada subtítulo aparece en el cuadro de su primera palabra y se va cuando empieza el siguiente o al cumplir su duración; si no alcanza la duración mínima, el grupo suma palabras hasta dos líneas en vez de alargarse empujando al siguiente"
+          - "Una palabra que el transcriptor marca dentro de una pausa acortada pertenece al tramo que sigue; si no, desaparece del subtítulo aunque se oiga"
+          - "Antipatrón: alargar cada subtítulo a su duración mínima moviendo el siguiente; con una voz rápida el atraso se acumula hasta que el texto va segundos detrás de la voz"
+        conformidad:
+          - id: VC-T02
+            titulo: Subtítulo al paso de la voz
+            dado: un video con voz rápida y subtítulos quemados
+            cuando: corre el control de calidad
+            entonces: cada subtítulo empieza en el cuadro de su primera palabra en el render, ninguna palabra oída falta y, en el estilo «palabra», la palabra encendida es la que suena
       - valor: archivo
         descripcion: Un archivo de subtítulos aparte que la plataforma ofrece a quien lo quiera.
         invariantes:
@@ -735,6 +803,57 @@ preguntas:
             entonces: cada subtítulo cumple la pauta de lectura y sus tiempos calzan con la voz del mismo render que se entrega, o falla y nombra el subtítulo
       - valor: sin_subtitulos
         descripcion: Sin subtítulos; los rótulos y textos en pantalla igual siguen la pauta de lectura.
+
+  - id: pieza_derivada
+    pregunta: ¿El video es una pieza corta (un reel, un avance) sacada de un video largo ya editado?
+    ayuda: Sacar varias piezas de una clase o un webinar multiplica su alcance; cada una invita a ver el video completo.
+    por_defecto: "no"
+    opciones:
+      - valor: si
+        descripcion: Frases del video largo, elegidas y ordenadas por un arco, con gancho escrito, subtítulos, el cierre que elige la persona y una tarjeta de llamado.
+        decisiones:
+          - "Se escucha y se lee el video completo con su transcripción, y se marcan las frases candidatas por su papel en el arco: el dolor que se vuelve pregunta, el problema, la consecuencia, la prueba o autoridad, el giro o la solución, para quién es y la invitación"
+          - "Cada pieza cuenta una sola idea con su propio gancho (una pregunta escrita en pantalla sobre la persona hablando, en pocas palabras por línea) y dura lo que la red permite sin relleno; varias piezas de una misma fuente no repiten su gancho ni su prueba"
+          - "El plan de las piezas (nombre, gancho escrito, trozos en orden con su papel y su primera y última palabra) se le muestra a la persona y se aprueba antes del primer render"
+          - "El cierre lo elige la persona pensando en su público (una frase suya que le guste y que hable a quien va dirigido el programa); va en todas las piezas de la serie, antes de la tarjeta de llamado"
+          - "Un trozo empieza donde la persona empieza la frase y termina donde la termina; si la primera palabra va pegada a una conjunción de la frase anterior (un «y»), el trozo empieza con la conjunción o en la palabra que sigue, nunca con media sílaba"
+          - "Cada corte se elige entre los silencios reales cercanos a las marcas del transcriptor (que se corren {{desfase_del_transcriptor}}): primero las pausas de {{respiro_maximo}} o más y solo después los huecos cortos"
+          - "Cada trozo se comprueba transcribiéndolo solo: tiene que empezar con su primera palabra y terminar con la última"
+          - "Un arranque fallido o una muletilla con repetición dentro de un trozo se quita como tramo, no se silencia: la pieza es propia y sí puede acortar su tiempo"
+          - "El tramo quitado termina al final del primer silencio que empieza a menos de {{busca_silencio}}, porque la cola de la muletilla sigue sonando; si no lo hay, termina donde estaba"
+          - "Tras un tramo quitado, el plano siguiente cambia de tamaño ({{acercamiento_de_corte}}) para que el salto se lea como intención"
+          - "Cuando un empalme suena cortado, se preparan de tres a cuatro alternativas (dónde termina lo quitado, dónde retoma) y la persona elige escuchándolas en su contexto; la elegida y su porqué quedan escritos junto al trozo"
+          - "Una serie de piezas comparte el estilo de subtítulo, la música, el cierre y la tarjeta de llamado ({{tarjeta_de_llamado}}, {{tarjeta_final}}); lo que la persona aprueba en una pieza se lleva a las demás y se le dice"
+          - "Los planos de cada trozo salen de la línea de tiempo de la fuente (persona, lámina con su foco, plano compartido) recompuestos en vertical; las tarjetas de capítulo de la fuente no entran"
+          - "Antipatrón: cortar un trozo solo con las marcas del transcriptor; se come la primera o la última palabra, o cuela una sílaba de la frase vecina"
+          - "Antipatrón: llevar el corte al primer silencio que aparece; puede ser una respiración silenciada dentro de la frase o saltarse un «y» pegado"
+        invariantes:
+          - "Cada trozo de una pieza derivada empieza con su primera palabra y termina con la última, sin sílabas de las frases vecinas, comprobado transcribiéndolo solo"
+          - "Una pieza derivada no se renderiza sin su plan aprobado por la persona"
+          - "Ninguna frase de una pieza derivada cambia de sentido por cómo se cortó"
+        conformidad:
+          - id: VC-X01
+            titulo: Plan de piezas aprobado
+            dado: un video largo del que salen piezas derivadas
+            cuando: se prepara el primer render
+            entonces: cada pieza tiene escritos su nombre, su gancho, sus trozos en orden con su papel en el arco y su primera y última palabra, su cierre y su tarjeta de llamado, y la persona lo aprobó
+          - id: VC-X02
+            titulo: Trozo entero
+            dado: un trozo cuyas marcas del transcriptor están corridas y donde la palabra vecina va pegada
+            cuando: se corta
+            entonces: el corte cae en un silencio real y la transcripción del trozo solo empieza con su primera palabra y termina con la última; si ningún silencio cercano lo logra, falla y nombra el trozo
+          - id: VC-X03
+            titulo: Sin cola de muletilla
+            dado: un tramo quitado que termina mientras todavía suena la vocal de una muletilla y un silencio que empieza a menos de {{busca_silencio}}
+            cuando: se arma el trozo
+            entonces: retoma al final de ese silencio, con la palabra siguiente completa; si el silencio está más lejos, retoma donde estaba
+          - id: VC-X04
+            titulo: Empalme elegido escuchando
+            dado: un empalme que la persona oyó cortado
+            cuando: se corrige
+            entonces: la persona escuchó las alternativas en su contexto y eligió una, y su elección queda escrita junto al trozo
+      - valor: "no"
+        descripcion: El video se edita desde sus propias fuentes.
 
   - id: protagonista
     pregunta: ¿Aparece una persona en pantalla?
@@ -885,6 +1004,11 @@ pasos:
     accion: Transcribir la presentación grabada con tiempo por palabra, corregir lo que el transcriptor escuchó mal y escribir el plan de edición (qué se quita y por qué, qué se parcha de otra toma, dónde van las tarjetas de capítulo y el rótulo); pedir su aprobación
     produce: el guion de una presentación ya grabada, aprobado antes de montar
     verifica: [VC-L05]
+  - id: piezas-elegir
+    si: {pieza_derivada: si}
+    accion: Escuchar y leer el video largo, marcar las frases candidatas por su papel en el arco de la pieza, escribir el plan de cada pieza con el cierre que la persona elige para su público y pedir su aprobación
+    produce: las escenas de cada pieza elegidas y ordenadas, aprobadas antes de cortar
+    verifica: [VC-X01]
   - id: elegir-musica
     si: {musica: bajo_la_voz}
     accion: Proponer músicas por la emoción del brief, hacérselas escuchar a la persona con la voz encima y escribir el trozo, la sonoridad y los acentos de la elegida
@@ -958,6 +1082,11 @@ pasos:
     accion: Silenciar las respiraciones, mostrarle a la persona las muletillas candidatas en su contexto (original y sin ella) y silenciar las que elige, sin mover ningún tiempo; una pieza derivada sale de la voz ya limpia y revisa las candidatas de sus tramos
     produce: una voz de estudio que sigue calzando con la imagen
     verifica: [VC-A03, VC-A04, VC-A07]
+  - id: piezas-cortar
+    si: {pieza_derivada: si}
+    accion: Buscar cada trozo por su primera y última palabra, cortarlo en silencios reales, quitar los arranques fallidos y comprobar cada trozo transcribiéndolo solo; si un empalme suena cortado, la persona elige entre alternativas escuchándolas
+    produce: trozos enteros, sin palabras comidas ni sílabas ajenas, que la pieza ya puede montar
+    verifica: [VC-X02, VC-X03, VC-X04]
   - id: imagen
     accion: Reunir o grabar los planos del guion técnico, con cobertura y sin caras ni datos sin consentimiento; con más de un lugar o día de grabación, primero el plan de rodaje
     produce: el material de imagen listo para el montaje
@@ -1017,7 +1146,7 @@ pasos:
   - id: textos
     accion: Poner gráficos, rótulos, subtítulos (quemados, en archivo aparte o ninguno, según la decisión de subtítulos) y, si los lleva, capítulos, revisando su ortografía, con la tipografía de la identidad y sincronizados con la voz o, sin voz, con los acentos de la música
     produce: textos legibles que dicen lo mismo que la voz en el momento en que lo dice
-    verifica: [VC-C12, VC-C13, VC-C29]
+    verifica: [VC-C12, VC-C13, VC-C29, VC-T02]
   - id: subtitulos-aparte
     si: {subtitulos: archivo}
     accion: Escribir el archivo de subtítulos desde la transcripción por palabra del render final y entregarlo con ese video
@@ -1029,11 +1158,11 @@ pasos:
     produce: un sitio que se sincroniza con el video y un QR que se lee sin tapar nada
     verifica: [VC-P02, VC-P03, VC-P04]
   - id: control-de-calidad
-    accion: Renderizar con tope de memoria y en la GPU, y pasar la puerta de calidad (diálogo, continuidad, destellos, orillas, audio, subtítulos, formato, duración y lo que tenía la versión anterior); cada problema se corrige con una prueba
+    accion: Renderizar con tope de memoria, en la GPU y, si es largo, en tramos paralelos; pasar la puerta de calidad (diálogo, continuidad, destellos, orillas, audio, subtítulos, formato, duración y la versión anterior) y corregir cada problema con una prueba
     produce: un borrador que cumple la pauta
-    verifica: [VC-C14, VC-C15, VC-C16, VC-Q01, VC-Q02, VC-Q03, VC-Q04, VC-Q05, VC-Q06, VC-Q07, VC-Q08]
+    verifica: [VC-C14, VC-C15, VC-C16, VC-Q01, VC-Q02, VC-Q03, VC-Q04, VC-Q05, VC-Q06, VC-Q07, VC-Q08, VC-Q09]
   - id: revisar-y-entregar
-    accion: Mostrar el borrador a la persona, registrar sus cambios y entregar solo con su visto bueno
+    accion: Mostrar el borrador a la persona con lo que cambió y por qué (y, en cada duda de oído o de estilo, las opciones lado a lado), registrar sus cambios y entregar solo con su visto bueno, dándole la ruta completa de cada archivo final
     produce: el video final aprobado
     verifica: [VC-C17]
   - id: subir
@@ -1154,7 +1283,15 @@ ficha:
       - "Antipatrón: guardar la elección de la persona (en una página de escucha o de comparación) solo en su navegador; quien edita no la puede leer y hay que pedírsela de nuevo"
       - "Las páginas de escucha o de comparación muestran cada opción en su contexto (original y cambiado) y dejan la elección donde quien edita la lee, o le dan a la persona un texto corto para copiar"
       - "Si la música parece fuerte, primero se mide la voz sola antes y después de su cadena: casi siempre es la voz la que bajó. Cada capa del sonido (voz, efectos, música) tiene su propia pista y su nivel, y ninguna se sube para compensar otra"
-      - "Todo texto que va a un formato con códigos (etiquetas de subtítulos, filtros de texto del render) se escapa: una barra o dos puntos sin escapar rompen la etiqueta y dejan código en pantalla o detienen el render"
+      - "Todo texto que va a un formato con códigos (etiquetas de subtítulos, filtros de texto) se escapa o va como texto literal: una barra, dos puntos o un «%» sin escapar dejan código en pantalla o detienen el render a la mitad"
+      - "El transcriptor que comprueba los cortes, el que arma los subtítulos y el de la puerta de calidad usan los mismos ajustes de búsqueda; un servidor con otros ajustes que la línea de comandos oyó palabras distintas en el mismo audio"
+      - "Si la voz ya trae artefactos de un supresor de ruido, nada se realza sobre 2 kHz (ahí viven los artefactos): se baja la zona agresiva y se da cuerpo y calidez abajo; la persona elige oyendo varias cadenas comparadas en el mismo trozo"
+      - "Un render largo se reparte en tramos que corren en procesos paralelos: una pasada de estado en orden anota en el primer cuadro de cada tramo lo que depende de lo anterior y cada proceso parte desde esa foto; así cada tramo sale igual que armado de corrido"
+      - "Los tramos del render se reparten por el costo de componer sus cuadros (una lámina con foco cuesta varias veces lo que una tarjeta), no por cantidad, y cada proceso usa su parte de los núcleos; así terminan casi juntos"
+      - "Cada tramo del render empieza en un cuadro exacto y lo que se dibuja con tiempo (textos, tarjetas) se desfasa en cuadros, no en segundos redondeados; los tramos se juntan sin recomprimir y el audio se agrega al juntar"
+      - "Antes de componer en la GPU se suelta lo que ya no la usa (el transcriptor) y cada proceso acota lo que guarda en la tarjeta y en la memoria; la suma de los procesos cabe en ambas y bajo {{tope_de_memoria}}"
+      - "Lo caro que no cambia entre renders (placas limpias, mediciones de la fuente) se guarda con la huella de su fuente y de sus parámetros, y se recalcula solo si cambian; decodificar un cuadro suelto en la GPU resultó más lento que en la CPU"
+      - "Una optimización del render se valida contra el render anterior comparando cuadro por índice ({{equivalencia_render}}); lo que sale distinto se explica antes de usarla"
       - "Las transiciones a blanco o a negro duran al menos {{transicion_minima}}; más cortas se ven como un destello"
       - "La transcripción de la puerta de calidad lleva tiempo por palabra; una transcripción sin marcas se salta frases y da falsos negativos"
       - "Las pruebas de la composición usan un cuadro y datos reales de una toma (sus tipos y tamaños), y la línea de tiempo se prueba con elementos en el segundo 0 y en el último; los valores sintéticos dejaron pasar un render sin imagen"
@@ -1451,5 +1588,10 @@ conformidad:
     dado: una versión nueva del video y la lista de elementos (rótulos, logos, textos, efectos, firma) de la anterior
     cuando: pasa la puerta de calidad
     entonces: cada elemento que falta en la nueva está escrito como quitado a propósito, o falla y lo nombra
+  - id: VC-Q09
+    titulo: Paralelo igual a uno
+    dado: un render armado en tramos paralelos y el mismo video armado en un solo proceso
+    cuando: se valida el render en paralelo
+    entonces: cada cuadro, comparado por índice, cumple {{equivalencia_render}}, los textos con tiempo caen en el mismo cuadro y el audio no se desfasa en las uniones
 
 referencias: []

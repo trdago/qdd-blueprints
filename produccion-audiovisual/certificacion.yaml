@@ -1,7 +1,7 @@
 # Certificación ciega de 'qdd blueprint certify': cada variante la construyó, solo con la receta, alguien que no vio el original.
-blueprint: produccion-audiovisual@3.0.0
-huella: 4f447d69dcaa00641e70cfb0dacba02a8e28b6f40a9eb687c5edd88afe101c7e
-fecha: 2026-12-07 22:44
+blueprint: produccion-audiovisual@4.0.0
+huella: 73b777778ae613191026bb29c6390e34627803ef72362c348dab1452e32d65e5
+fecha: 2026-12-08 22:57
 aprobada: true
 variantes:
     - nombre: sugerida
@@ -13,6 +13,7 @@ variantes:
         desenfoque_fondo: "16"
         duracion_s: "60"
         efectos_de_voz: puntuales
+        estilo_subtitulo: palabra
         estructura: capitulos
         formato: completo
         idioma: es-CL
@@ -22,6 +23,7 @@ variantes:
         musica_fondo_db: "-16"
         musica_pico_db: "-7"
         palabras_por_minuto: "140"
+        pieza_derivada: "no"
         presentacion: "no"
         protagonista: con_protagonista
         publicacion: archivo
@@ -31,6 +33,7 @@ variantes:
         sonoridad: "-16"
         suavizado_estabilizacion_s: "1"
         subtitulos: quemados
+        tarjeta_de_llamado: Mira la clase completa · link en la descripción
         tolerancia_ritmo: 10 %
         tomas_por_frase: "3"
         voz: grabada
@@ -88,30 +91,73 @@ variantes:
         - VC-C29
         - VC-Q07
         - VC-Q08
+        - VC-Q09
         - VC-V01
         - VC-E01
         - VC-S01
         - VC-S03
         - VC-S02
+        - VC-T02
         - VC-R02
-      lenguaje: python (3.14, numpy, pytest)
-      comando: python3 -m pytest -q
-      resultado: pruebas ✅ · escenarios con prueba 59/59
+      lenguaje: python
+      comando: python -m pytest -q
+      resultado: pruebas ✅ · escenarios con prueba 61/61
       supuestos:
-        - 'Instrucción 2: el id VC-XNN va en el nombre de la prueba como test_VC_XNN_ (Python no admite guiones)'
-        - 'Paso 9/19: los datos versionados (maestra, montaje, elecciones, defectos) van en JSON con claves ordenadas'
-        - 'Paso 25: no hay render real (ffmpeg/melt/GPU); la puerta mide cuadros y audio sintéticos y la metadata del formato'
-        - 'VC-C03: «en palabras de la persona» = 80 % de sus palabras de contenido presentes en sus respuestas'
-        - 'VC-C04: siglas letra por letra y números dichos también cuentan como palabras; 134 palabras en 57,5 s'
-        - 'VC-C26: un capítulo entra bien si su inicio cae entre 0,3 s antes y 0,1 s después del inicio de su frase'
-        - 'VC-C28: la toma cabe si, acelerada solo hasta el ritmo de las demás (máx. 1,10×), dura lo que su ventana o menos'
-        - 'VC-M01/M02: 1 y 2 cuadros del video, pasados a segundos de la fuente por la velocidad del tramo'
-        - 'VC-M06: sin costuras, un salto de más de 3 s en la fuente separa planos'
-        - 'VC-A03: «15 ms hacia adentro» = rampas de 15 ms dentro del tramo quitado'
-        - 'VC-A04/Q02/Q04/Q05/Q07: umbrales no dados por la receta fijados en el código (ver AMBIGUEDADES.md)'
-        - 'VC-A05: «primer instante» = primeros 30 ms; anticipación de 20 ms sin latencia'
-        - 'VC-C15: la sesión gráfica reserva 6 GB (16 → 10 GB); no se lanza systemd-run en la prueba'
-        - 'VC-C29: diccionario es-CL inyectado (sin red)'
+        - 'General: el montaje (tramos) se escribe en segundos del video; la línea de tiempo maestra en segundos de la voz y se convierte dividiendo por una sola aceleración global solo en los mensajes.'
+        - 'General: los medidores externos (transcriptor, ffprobe, detector de caras, segmentación de la persona) no se invocan; las funciones reciben sus mediciones (palabras con tiempos, cajas, máscaras) y lo demás se mide con numpy.'
+        - 'Paso 1 / VC-C01-C02: una respuesta vale si su origen es la persona o si la persona aprobó la sugerida; la pregunta 3 llena público, dónde y duración, y la 7 lo que no puede faltar y lo que no se puede decir.'
+        - 'VC-C03: «en palabras de la persona» = toda palabra de la frase eje (sin tildes ni mayúsculas) aparece en respuestas que dijo la persona.'
+        - 'Paso 4 / VC-C04: palabras como se dicen = números en letras, «%» como «por ciento», siglas de 2 a 5 mayúsculas letra por letra (IA = i a), punto con 3 dígitos = miles, otro separador = «coma»; máximo floor((60-1-1,5)x140/60)=134. Sin voz, caracteres con espacios: floor(57,5x17)=977.'
+        - 'VC-C05: los 5 s se miden por el inicio del momento; la apertura viene tipificada (espectáculo, contradicción, en juego, misterio, personaje) y con su pregunta escrita; un logo, presentación o contexto antes del gancho falla.'
+        - 'VC-C06: un plano que falta es un momento con material = falta; la ausencia de texto se declara con «sin texto».'
+        - 'VC-C18: intención = una sola emoción (sin coma ni «y») más la pregunta que abre o responde; «qué muestra» y «ritmo» no se exigen.'
+        - 'VC-C19: la comparación es por 3-gramas de palabras normalizadas; la frase eje solo está exenta si el texto es idéntico a ella; láminas exentas solo en una presentación grabada.'
+        - 'VC-C20: un momento cuenta para el tercio donde empieza.'
+        - 'VC-C22: «qué deja» se registra como tipo (aprendizaje, compartir, emoción) más una descripción.'
+        - 'VC-C23: «más producción» = momento marcado produccion: alta.'
+        - 'VC-C24 / meta encargo: se verifica que el llamado a la acción esté escrito y aprobado, no que coincida con lo que pide el encargo.'
+        - 'VC-E01: las preguntas del encargo llegan ya separadas del encargo literal; no se extraen del texto.'
+        - 'VC-C26: los límites del capítulo (-0,3/+0,1 s) son inclusivos; «algo que pasa del final» = cualquier elemento con fin mayor que la duración.'
+        - 'VC-C30 vs VC-S01: C30 mide el pico contra frases enteras (solape > 0,25 s) y S01 contra palabras (cola anterior ≤ 0,25 s y fin antes de la palabra siguiente); el pico incluye sus rampas de 0,8 s, así que dura al menos 1,6 s; el valle va a -22 dB (6 dB bajo el fondo), valor supuesto.'
+        - 'VC-C27: sílabas: a e o y las débiles con tilde son fuertes (hiato entre dos fuertes), «y» final es vocal; la voz activa sale de los tiempos de palabra de la toma y se divide por su aceleración; con voz de archivo y aceleración pareja la regla no aplica.'
+        - 'VC-C28: segundos de habla de una toma = de la primera a la última palabra; se acelera lo necesario (1 a 1,10x) para el ritmo de referencia; si no cabe, el aviso bloquea la guía de la frase siguiente hasta resolverlo.'
+        - 'VC-M01: «a 1 cuadro» = 1 cuadro del video por la velocidad del tramo, en segundos de la fuente; el salto de más de 3 s se mide en la fuente; «cambia el tipo de plano» = cambia tamaño o angulación (o el tipo en una presentación).'
+        - 'VC-M02: el margen de 2 cuadros del video se pasa a la fuente multiplicando por la velocidad; quedar exactamente a 2 cuadros pasa.'
+        - 'VC-M04: solo material «camara» cuenta como grabado con cámara (pantalla, generado y lámina quedan fuera); 1 cuadro = 1/59,94 s, inclusivo. Los acentos se miden con flujo espectral y se afinan a la muestra de arranque.'
+        - 'VC-M05: tolerancia de medio cuadro; una transición declarada justifica un solape igual a su duración; también se marcan huecos al inicio y al final.'
+        - 'VC-M06: sin costuras, un plano nuevo de la misma fuente empieza con un salto de más de 3 s (adelante o atrás) respecto de lo último usado; la excepción del parche exige que todos los tramos intermedios lleven su motivo y que la fuente sea la base.'
+        - 'VC-C25: el tipo de plano es (tamaño, angulación), o el campo tipo en una presentación.'
+        - 'VC-C09: el recorte es la mayor franja 16:9 fuera de las regiones sin consentimiento y vale si conserva al menos 50 % del ancho; si no, se descarta. Las credenciales nunca se usan, aunque haya consentimiento.'
+        - 'VC-C21: «no se podía grabar» y el rótulo que lo declara vienen como datos (se_puede_grabar, declara_ia).'
+        - 'VC-W01: el aire sobre el pelo es 5 % del alto del encuadre; abrir el plano conserva el borde inferior, el centro horizontal y la proporción.'
+        - 'VC-W03: distancia al óvalo normalizada elíptica; curva cuadrática con 7 niveles (paso 2,67 de sigma); «crece lento cerca» = a mitad de camino sigma ≤ 8; la luz se acomoda con una rampa lineal de 3 s.'
+        - 'VC-R02: distancia entre cajas = distancia euclídea entre rectángulos (0 si se tocan); reencuadre por desplazamiento horizontal con un zoom que cubre los bordes; si se descarta una detección se conserva la anterior.'
+        - 'VC-C07 / VC-V01 / VC-C10: archivos <frase>-toma-NN.wav, <original>-vNNN.wav y edicion-vNNN.json, escritos en modo exclusivo; el proyecto de edición es JSON con claves ordenadas (no MLT ni OTIO).'
+        - 'VC-C08: ruido = percentil 10 del RMS en tramas de 20 ms; entonación = desviación del tono en semitonos; inteligibilidad = parecido de la transcripción con el texto; los pesos del puntaje que recomienda la toma son supuestos.'
+        - 'VC-C11: medidor BS.1770 propio (mono, ponderación K, compuertas -70/-10) verificado con el seno de 997 Hz; límites inclusivos; nivelar apunta a -16 LUFS con un limitador a -2,5 dBFS para dejar margen al pico real.'
+        - 'VC-C12: caracteres por segundo con los caracteres de las líneas (con espacios, sin el salto); límites inclusivos.'
+        - 'VC-C13: el texto se ubica en la voz por su secuencia de palabras y se usa la aparición más cercana.'
+        - 'VC-T02: un grupo se cierra al juntar 30 caracteres o más y la duración mínima; cada subtítulo termina 2 cuadros antes del siguiente o a los 7 s.'
+        - 'VC-C15: la reserva de la sesión gráfica es fija de 6 GB (16 GB → 10 GB); el comando es systemd-run --user --scope con MemoryMax y MemorySwapMax=0; en la prueba el tope se comprueba con RLIMIT_AS en un proceso hijo.'
+        - 'VC-C16: la prueba del defecto es un detector registrado con una muestra con el defecto y otra arreglada, no un archivo de prueba generado.'
+        - 'VC-C17: el archivo se identifica por su sha256; entregar copia a otra carpeta sin sobrescribir y devuelve la ruta absoluta.'
+        - 'VC-Q01: parecido = ratio de difflib sobre palabras sin tildes; «solo el comienzo» = la palabra oída es prefijo estricto y le faltan 2 letras o más (un plural sin «s» no cuenta); se busca en una ventana de 6 palabras.'
+        - 'VC-Q02: imagen quieta = diferencia media de luma < 0,5/255 entre cuadros; el plano fijo declarado debe cubrir toda la corrida.'
+        - 'VC-Q04: el cambio de plano se detecta con distancia de histogramas de luma (16 bins, > 0,5); umbral supuesto.'
+        - 'VC-Q05: cada cambio ≥ 0,10 se empareja con el siguiente cambio de signo opuesto; el destello se fecha en el primero; ventanas [t, t+1 s).'
+        - 'VC-Q06: el comando de render es una función con etapas y un CLI (python -m produccion.render medicion.json) que recibe la medición ya hecha; termina con el código de la etapa que falló o 1 si falla la puerta.'
+        - 'VC-Q07: la separación es el promedio por canal de la diferencia a lo largo de la fila o columna (no el máximo por píxel); se informa la primera vez de cada borde.'
+        - 'VC-Q08: los elementos se comparan por su nombre exacto.'
+        - 'VC-Q09: se prueba con un render de juguete (un foco que sigue a su objetivo y un texto con tiempo); el desfase del audio se busca por correlación ±64 muestras alrededor de cada unión.'
+        - 'VC-A01: pasa altos = 0,9 x f0; «ancho mediano o amplio» = Q ≤ 2; la ecualización se modela sin desfase en el dominio de la frecuencia; el mapa sensación→banda (delgada, cartón, fría, apagada, agresiva, opaca) es supuesto.'
+        - 'VC-A02: el estirador es WSOLA (atempo como equivalente en ffmpeg); la voz no se ralentiza (< 1x se rechaza).'
+        - 'VC-A03: «sin tono» = autocorrelación normalizada < 0,5 entre 2,5 y 20 ms; niveles en tramas de 10 ms contra el RMS de las palabras; «15 ms hacia adentro» se interpreta como rampas de 15 ms dentro del tramo silenciado.'
+        - 'VC-A04: estable = tono que varía ≤ 1 % y espectro con similitud ≥ 0,95 entre tramas de 30 ms cada 10 ms, con confianza de tono ≥ 0,8 (umbrales supuestos); la elección se guarda en un JSON del proyecto.'
+        - 'VC-A05: «primer instante» = los primeros 20 ms de la frase contra el resto (RMS); compresor con ataque de 5 ms; la rampa de la música es lineal en dB.'
+        - 'VC-A06: la tolerancia de 1 dB se mide respecto del cambio pedido (0 si no se pidió).'
+        - 'VC-A07: la elección de la persona se guarda en el archivo de elecciones de la fuente, que comparten la fuente y sus piezas derivadas.'
+        - 'VC-S03: los acentos y el trozo se escriben en segundos de la música y los acentos deben caer dentro del trozo.'
+        - 'VC-C29: el diccionario es-CL lo entrega el proyecto como lista de palabras; no se usa un corrector externo.'
       aprobada: true
     - nombre: adaptada
       respuestas:
@@ -122,6 +168,7 @@ variantes:
         desenfoque_fondo: "0"
         duracion_s: "30"
         efectos_de_voz: ninguno
+        estilo_subtitulo: plano
         estructura: continuo
         formato: vertical
         idioma: es-MX
@@ -131,6 +178,7 @@ variantes:
         musica_fondo_db: "-12"
         musica_pico_db: "-4"
         palabras_por_minuto: "130"
+        pieza_derivada: si
         presentacion: si
         protagonista: sin_personas
         publicacion: plataforma_video
@@ -140,6 +188,7 @@ variantes:
         sonoridad: "-14"
         suavizado_estabilizacion_s: "0.5"
         subtitulos: archivo
+        tarjeta_de_llamado: Inscríbete · link en la bio
         tolerancia_ritmo: 5 %
         tomas_por_frase: "2"
         voz: archivo
@@ -197,6 +246,7 @@ variantes:
         - VC-C29
         - VC-Q07
         - VC-Q08
+        - VC-Q09
         - VC-V05
         - VC-V02
         - VC-F02
@@ -210,22 +260,54 @@ variantes:
         - VC-L04
         - VC-L05
         - VC-T01
+        - VC-X01
+        - VC-X02
+        - VC-X03
+        - VC-X04
         - VC-R01
         - VC-D01
         - VC-P01
         - VC-G01
-      lenguaje: TypeScript (Node 26, tipos borrados de forma nativa, sin dependencias)
-      comando: node --test "test/**/*.test.ts"
-      resultado: pruebas ✅ · escenarios con prueba 70/70
+      lenguaje: go
+      comando: go test -count=1 ./...
+      resultado: pruebas ✅ · escenarios con prueba 75/75
       supuestos:
-        - 'Todos los VC: sin videos ni red; cuadros, audio y transcripciones son datos sintéticos pequeños (ver AMBIGUEDADES.md).'
-        - 'Paso 16: con meta=alcance el video se publica para redes, así que no lleva fundido desde negro (el primer cuadro es el gancho); sí lleva 1,5 s a negro al final.'
-        - 'Invariante de duración: el presupuesto es (30 s - 1,5 s) a 130 palabras por minuto = 61 palabras.'
-        - 'Invariante 1.00×: el factor de aceleración nunca supera 1.00; en la práctica solo se permite dejar igual o hacer más lento.'
-        - 'Formato vertical: la resolución pedida es 2160x3840 (alto mayor que el ancho).'
-        - 'Subtítulos: 32 caracteres por línea (la invariante de la variante manda sobre la regla general de 42).'
-        - 'VC-C15: el tope de memoria es la memoria total menos 6 GB reservados a la sesión gráfica (16 GB → 10 GB).'
-        - 'VC-P02: sin biblioteca de QR, la decodificación se modela con una matriz de módulos conocida que se muestrea en los centros de módulo.'
-        - 'VC-W03: «hasta 0 recién en la esquina más lejana» se interpreta como que el desenfoque llega a su máximo solo en la esquina más lejana.'
-        - 'Protagonista sin_personas + presentación: el montaje usa solo láminas y detalles; las reglas de persona (W01, W02, W03) se implementan igual para la fuente, pero un tramo con persona falla en esta variante.'
+        - 'Variante (contradicciones): protagonista=sin_personas choca con presentacion=si (persona a cámara, rótulo, mirada, VC-W01/W02/W03, L04 cámara). Implementé las reglas de persona de forma genérica y, para la imagen, sin_personas descarta o recorta toda cara aunque consienta (VC-R01).'
+        - 'Variante (contradicciones): musica=sin_musica y efectos_de_voz=ninguno, pero VC-C30 (ecos, picos), VC-A05 (nivel de la música) y VC-M04 (acentos) hablan de música y ecos. Implementé las reglas genéricas y, en esta variante, cualquier eco o pico en la línea de tiempo es un descuadre; VC-M04 no rige (cortar al ritmo = no).'
+        - 'Variante: estructura=continuo frente a VC-C26 (capítulos) y VC-L05 (tarjetas): en esta variante un capítulo o una tarjeta ya es un error; el plan de edición igual debe declarar la decisión.'
+        - 'Paso 18 / VC-C04: el fundido de entrada de 1 s se omite «con la publicación en redes»; la publicación es plataforma_video pero la meta es alcance en redes. Supuse sin fundido de entrada (el primer cuadro es el gancho): (30 − 0 − 1,5) s × 130/60 = 61 palabras.'
+        - 'VC-C04: «palabras como se dicen»: una sigla (2+ letras, todas mayúsculas) cuenta una palabra por letra; un número en cifras, una por dígito (supuse que el guion escribe los números con letras). Sin voz, los caracteres incluyen espacios.'
+        - 'VC-C27 / sílabas: hiato con dos vocales fuertes o una débil con tilde; la u de que/qui/gue/gui es muda; la y cuenta como consonante salvo la palabra «y»; las siglas se cuentan por el nombre de cada letra. La regla del 5 % se aplica solo a frases grabadas o aceleradas por su cuenta; con voz de archivo y aceleración pareja no rige.'
+        - 'Invariante «acelerar hasta 1.00×»: lo leí como que ninguna toma pasa de 1.00× (no se acelera); VC-A02 rechaza aceleraciones mayores.'
+        - 'VC-C28: los segundos de habla de una toma van de la primera a la última palabra; la guía usa como ritmo la mediana de las demás frases.'
+        - 'VC-C26/C30: la duración de la línea de tiempo está en segundos de la maestra; los segundos del video se obtienen dividiendo por la aceleración global.'
+        - 'VC-W03: «creciendo … hasta 0 recién en la esquina más lejana» no tiene sentido literal; lo interpreté como 0 dentro del óvalo y el MÁXIMO del desenfoque recién en la esquina más lejana. «6 niveles o más» = 6 niveles además del nítido; curva cuadrática; sigma máximo elegido 18 px.'
+        - 'VC-C15: el tope es «lo que deja libre la sesión gráfica (16 GB → 10 GB)»: supuse una reserva fija de 6 GB (tope = total − 6 GB), con systemd-run --user --scope, MemoryMax y MemorySwapMax=0; detener con kill por PID.'
+        - 'VC-M02: el margen de 2 cuadros del video se pasa a segundos de la fuente multiplicando por la velocidad del tramo; falla toda costura en (inicio − margen, fin + margen).'
+        - 'VC-M01/M06: «misma toma» = misma fuente y mismo trozo entre costuras; sin costuras, los planos se agrupan cuando el tramo retoma a 3 s o menos de donde terminó otro. Los tramos de parche declarados quedan exentos (varios parches de la misma toma alternativa no cuentan como ida y vuelta). Fuentes paralelas = mismo grupo y mismo reloj.'
+        - 'VC-M01: la excepción del corte de limpieza exige motivo (pausa, tropiezo, repetición) y un cambio de tipo, tamaño o angulación.'
+        - 'VC-Q02/Q04: la receta no da detector: imagen quieta = diferencia media de luma < 0,002 entre cuadros (duración = cuadros quietos / fps); cambio de plano = diferencia media de luma ≥ 0,25.'
+        - 'VC-Q05: un destello es un par de cambios significativos consecutivos (≥ 0,10) de signo opuesto, sin compartir cambios entre pares; se cuentan en una ventana de 1 s que parte en cada destello.'
+        - 'VC-Q07: comparé la media por canal de la fila o columna del borde con la de su vecina (la receta no dice si por píxel o por promedio).'
+        - 'VC-Q01: «parecido por secuencia de letras» = 2·LCS/(|a|+|b|) sobre palabras normalizadas (minúsculas, sin tildes); «comienzo cortado» = lo oído es prefijo estricto de la palabra; la búsqueda avanza en orden dentro de la frase y aplica la lista de alias compartida.'
+        - 'VC-Q09: el desfase de audio en cada unión se mide por la mínima diferencia cuadrática en ±32 muestras; el reparto por costo es contiguo y codicioso.'
+        - 'VC-C12/T01: los caracteres por segundo cuentan todos los caracteres de las líneas; «calzan con la voz» = inicio a ≤ 1 cuadro de la primera palabra y fin no antes de la última; el generador de SRT corta además en pausas de 0,5 s o más.'
+        - 'VC-C13: el cuadro de un segundo t es floor(t × 23.976).'
+        - 'VC-W01: el aire sobre el pelo es el 5 % del alto del encuadre; se abre el plano cuando cabeza + aire pasan el 90 % del alto; si ni así cabe en el cuadro, es un error.'
+        - 'VC-A01: «justo bajo el fundamental» = pasa altos entre 0,5·f0 y f0; «anchos medianos o amplios» = Q ≤ 2. Las bandas del mapa de la voz se miden con DFT sobre 4096 muestras.'
+        - 'VC-A06 y la sonoridad: sin biblioteca EBU R128, uso un medidor simplificado (-0,691 + 10·log10 de la potencia media, sin ponderación K ni compuertas); el cambio pedido se pasa en dB y se tolera ±1 dB respecto de él.'
+        - 'VC-A03/A04: ventanas de 20 ms; «sin tono» = autocorrelación normalizada < 0,5 entre 100 y 400 Hz; el nivel de la voz es el RMS de las palabras; muletilla = f0 estable ±3 % y centro espectral ±15 % por 0,22 s o más. «15 ms hacia adentro» lo leí como fundidos de 15 ms dentro del tramo silenciado.'
+        - 'VC-A05: «primer instante» = los primeros 10 ms de la frase; la anticipación se compensa para no mover tiempos.'
+        - 'VC-P02: la biblioteca estándar no decodifica QR: «se decodifica» se modela como ≥ 2 px por módulo (con 4 módulos de borde por lado) a la escala pedida. Los 300 px a 1080p se escalan por el lado corto (600 px en 2160x3840). Las ventanas del gancho y del llamado se dan como datos.'
+        - 'VC-P04: «a menos de 1 s del comienzo de la frase» lo tomé en valor absoluto (antes o después).'
+        - 'VC-P01: «subido escalado a 2160p» en vertical = lado corto 2160 (el render ya mide 2160x3840); GOP cerrado de 12 cuadros a 23.976; compresión con NVENC.'
+        - 'VC-L01: el encuadre del foco tiene el aspecto de la lámina; el 7 % de aire es por lado y relativo al elemento; empate = dos elementos con el mismo máximo de palabras clave; la lista de palabras vacías es propia.'
+        - 'VC-L04: el desfase se mide por correlación cruzada en una ventana al inicio y otra al final; «a menos de 1 cuadro» es estricto.'
+        - 'VC-C29/L03: no hay corrector ortográfico en la biblioteca estándar: errata = palabra fuera de un diccionario es-MX provisto; la corrección se aplica sobre una copia (la placa limpia), nunca sobre la captura.'
+        - 'VC-X02: el corte cae dentro del silencio a 50 ms de su borde; un silencio es candidato si toca la ventana marca ± 0,6 s; dentro de cada grupo (pausas ≥ 0,15 s y luego huecos cortos) se ordena por distancia a la marca; conjunciones admitidas al comienzo: y, e, o, u, pero, ni. El transcriptor se modela: palabra entera dentro del corte se oye, palabra cortada se oye como fragmento.'
+        - 'VC-X03: el silencio que «empieza a menos de 0,2 s» se busca solo hacia adelante desde el fin del tramo quitado.'
+        - 'VC-D01: la receta no da números de movimiento mínimo ni de giro brusco: entran como parámetros (mínimo y máximo por segundo).'
+        - 'VC-C05/C20/G01: gancho = el primer momento debe ser de apertura fuerte y algún momento que empiece antes de 5 s abre una pregunta; el motivo «aparece» en un tercio si un momento con el motivo se solapa con él; gancho y cierre del bucle se dan como índices de momentos.'
+        - 'VC-C02/C03: la respuesta inventada pasa a «sugerida» y el campo queda vacío y pendiente; «en palabras de la persona» = cada palabra con contenido de la frase eje aparece en lo que dijo (sin lematizar).'
+        - 'VC-C08/C09: el puntaje para recomendar una toma es propio (ruido, saturación, desvío del ritmo, entonación); credenciales nunca entran, nombres y datos con consentimiento sí; el recorte busca una ventana 9:16 sin zonas vedadas y, si no hay, se descarta.'
       aprobada: true
