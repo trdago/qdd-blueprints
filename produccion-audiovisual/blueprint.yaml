@@ -34,7 +34,7 @@
 #   qdd modules approve produccion-audiovisual
 id: produccion-audiovisual
 nombre: Producción audiovisual con calidad de cine
-version: 5.0.0
+version: 6.0.0
 requiere_qdd: 2.8.0
 licencia: MIT
 descripcion: >
@@ -354,6 +354,12 @@ constantes:
   - id: margen_de_palabra
     valor: "30 ms"
     por_que: las marcas de tiempo del transcriptor fallan por algunas decenas de milisegundos; el margen protege la cola de cada sílaba
+  - id: busca_pausa_muletilla
+    valor: "0,15 s"
+    por_que: la marca de una muletilla suele empezar tarde y terminar temprano; más lejos ya no es su arranque ni su cola sino la palabra vecina
+  - id: aire_tras_suprimir
+    valor: "0,4 s"
+    por_que: es el respiro que ya tienen los demás cortes del video; menos se oye pegado y más vuelve a sonar a pausa de más
   - id: muletilla_minima
     valor: "0,22 s"
     por_que: el habla cambia de sonido varias veces por segundo; una vocal estable por más tiempo ya se oye sostenida
@@ -855,6 +861,54 @@ preguntas:
       - valor: "no"
         descripcion: El video se edita desde sus propias fuentes.
 
+  - id: material_de_terceros
+    pregunta: ¿El relato se arma con material de otras personas (directos, videos completos, clips) sobre hechos reales?
+    ayuda: Un documental, una crónica o una sátira sobre gente real se juega su credibilidad en cada cita; si algo se interpreta mal, los protagonistas o el público lo van a decir.
+    por_defecto: "no"
+    opciones:
+      - valor: si
+        descripcion: Investigación completa del periodo, con los clips de la comunidad como índice, y cada hecho, cita y fecha comprobado en la fuente original antes de entrar al relato.
+        decisiones:
+          - "Se reúnen las fuentes originales completas del periodo (los videos enteros de cada día, no solo los recortes) y se transcriben con tiempo por palabra; esas transcripciones son la única evidencia"
+          - "Técnica de recolección: se barren los shorts y los canales de clips de terceros publicados en el periodo (búsquedas por nombre y por tema, y las pestañas de videos y shorts de los canales de clips) como índice de lo que la comunidad consideró importante y para entender el contexto de cada momento (quién es quién, qué pasó antes, en qué tono se tomó); mientras más se miran, menos se interpreta mal; cada evento que entra al montaje lleva escrito ese contexto (lo que solo se investigó no lo necesita); se agrupan por evento con su fecha y se marca para cada uno si ya está en la investigación, en el montaje o en ninguno"
+          - "Los shorts, sus títulos y sus descripciones nunca son evidencia: exageran o se equivocan; cada evento se comprueba buscando la frase o el hecho en la fuente original y se anota el archivo y el minuto; lo que solo afirma un short se trata como rumor y no entra al relato"
+          - "Cada cita lleva quién la dice, confirmado viendo la imagen o la voz en la fuente (no solo por el transcriptor): una frase de otra persona o leída del chat nunca se presenta como del protagonista"
+          - "En un directo con varias cámaras o una retransmisión de otro canal suenan varios micrófonos: quién dice cada frase se confirma mirando cuadro a cuadro qué boca se mueve en cada cámara mientras suena; si no se puede saber, la cita no va"
+          - "Antipatrón: tomar como remate la frase que propone una revisión sin mirar quién la dice; un «nerf LATAM» propuesto como cierre lo decía el streamer que retransmitía, no el protagonista"
+          - "La cronología queda escrita en una tabla (evento, fecha, fuente, minuto); si el montaje pone algo fuera de orden, el relato lo deja claro (un recuerdo, un «días antes») en vez de sugerir que pasó después"
+          - "Cada afirmación del narrador (hechos, cifras, causas, resultados) cita su evidencia en la tabla; sin evidencia se reescribe o se quita"
+          - "Antes de mostrar un borrador, una revisión independiente (alguien que no armó el relato) contrasta frase por frase el narrador, las atribuciones, la cronología y el contexto contra las fuentes y entrega los problemas con su gravedad y su corrección"
+          - "Antipatrón: armar un evento desde el título de un clip ajeno; un título decía que echaba de la casa a una persona y la fuente mostraba a otra"
+          - "Antipatrón: poner al final un estallido de días anteriores como si fuera la reacción al último hecho"
+        invariantes:
+          - "Todo hecho, cita, cifra y fecha del relato tiene evidencia en una fuente original, con archivo y minuto anotados"
+          - "Ningún short, título o descripción de terceros es evidencia de un hecho"
+          - "Ninguna cita se atribuye a una persona sin confirmar en la imagen o en la voz que la dijo ella"
+          - "El montaje no sugiere un orden de los hechos distinto al real sin que el relato lo diga"
+        conformidad:
+          - id: VC-H01
+            titulo: Índice de clips barrido
+            dado: un relato sobre hechos reales con material de terceros y su periodo
+            cuando: se cierra la investigación
+            entonces: existe la tabla de eventos del periodo armada también desde los shorts y canales de clips, con fecha, fuentes y si está en la investigación o el montaje, y con la lista de clips revisados
+          - id: VC-H02
+            titulo: Hecho verificado en la fuente
+            dado: un evento que solo cuenta un short
+            cuando: se decide si entra al relato
+            entonces: entra solo si se encontró en la fuente original con archivo y minuto; si no, queda marcado como no verificado y fuera
+          - id: VC-H03
+            titulo: Cita bien atribuida
+            dado: una cita que el montaje pone en boca del protagonista
+            cuando: corre la revisión
+            entonces: la fuente muestra que la dijo él; si la dijo otra persona o es una lectura del chat, falla y nombra la pieza
+          - id: VC-H04
+            titulo: Cronología honesta
+            dado: una escena montada después de otra que ocurrió más tarde
+            cuando: corre la revisión de coherencia
+            entonces: el relato la presenta como anterior (un recuerdo, una fecha, un «días antes») o se reordena; si no, falla y nombra las piezas
+      - valor: "no"
+        descripcion: El material es propio (grabado para el video) o no cuenta hechos de terceros.
+
   - id: protagonista
     pregunta: ¿Aparece una persona en pantalla?
     ayuda: Un testimonio puede contarse solo con su voz; una pieza de marca suele tener una estrella con su consentimiento.
@@ -974,6 +1028,16 @@ pasos:
     accion: Proponer la frase eje con las palabras de la persona y pedir su aprobación
     produce: una idea central que decide qué entra y qué se corta
     verifica: [VC-C03]
+  - id: investigar-hechos
+    si: {material_de_terceros: si}
+    accion: Reunir y transcribir las fuentes originales completas del periodo, barrer los shorts y canales de clips de terceros como índice de eventos, comprobar cada evento y cada cita (quién la dice) en la fuente original y escribir la tabla cronológica con su evidencia
+    produce: una investigación donde cada hecho del relato tiene fuente, minuto, fecha y autor confirmados, y nada importante del periodo quedó sin revisar
+    verifica: [VC-H01, VC-H02, VC-H03]
+  - id: revisar-coherencia
+    si: {material_de_terceros: si}
+    accion: Antes de mostrar cada borrador, encargar una revisión independiente que contraste el narrador, las atribuciones, la cronología y el contexto de cada cita contra las fuentes, y corregir cada problema
+    produce: un relato que no se puede acusar de interpretar mal ni de incoherente
+    verifica: [VC-H03, VC-H04]
   - id: guion-narrativo
     si: {presentacion: ["no"]}
     accion: Pedirle a la persona la historia de corrido, como le sale, o escribirla desde sus respuestas con sus palabras, sin pensar en la edición; primero la historia, después la técnica
@@ -1081,7 +1145,12 @@ pasos:
     si: {voz: [grabada, archivo, ambas]}
     accion: Silenciar las respiraciones, mostrarle a la persona las muletillas candidatas en su contexto (original y sin ella) y silenciar las que elige, sin mover ningún tiempo; una pieza derivada sale de la voz ya limpia y revisa las candidatas de sus tramos
     produce: una voz de estudio que sigue calzando con la imagen
-    verifica: [VC-A03, VC-A04, VC-A07]
+    verifica: [VC-A03, VC-A04, VC-A07, VC-A10]
+  - id: decidir-voz-en-linea-de-tiempo
+    si: {voz: [grabada, archivo, ambas]}
+    accion: Darle a la persona la voz entera en una línea de tiempo tipo editor con dos herramientas, Silenciar y Suprimir; ella marca de oído, escucha el resultado y recién entonces se revisan y aplican sus marcas
+    produce: las muletillas, pausas y repeticiones decididas por la persona, guardadas donde el editor las lee
+    verifica: [VC-A08, VC-A09]
   - id: piezas-cortar
     si: {pieza_derivada: si}
     accion: Buscar cada trozo por su primera y última palabra, cortarlo en silencios reales, quitar los arranques fallidos y comprobar cada trozo transcribiéndolo solo; si un empalme suena cortado, la persona elige entre alternativas escuchándolas
@@ -1259,6 +1328,15 @@ ficha:
       - "El transcriptor no escribe las muletillas: se las come dentro de la palabra vecina. Se buscan por el sonido, una vocal sostenida con tono y espectro estables de {{muletilla_minima}} o más"
       - "El detector no distingue una muletilla de una vocal que la persona alarga al hablar: se le muestra cada candidata en su contexto, original y sin ella, y solo se quitan las que elige"
       - "Lo quitado se reemplaza por silencio del mismo largo con {{fundido_de_silencio}} hacia adentro; si se ve la boca, la muletilla debe ser corta o caer en un plano sin la persona"
+      - "Método recomendado: la persona escucha la voz entera en una línea de tiempo tipo editor (forma de onda con zoom, las palabras debajo, lo ya quitado a la vista) y marca ella misma lo que sobra"
+      - "Dos herramientas: Silenciar deja mudo sin mover el tiempo (una muletilla pegada a una palabra); Suprimir corta y adelanta lo que sigue (pausas de más, repeticiones, arranques fallidos)"
+      - "Un clic en una pausa la acorta dejando {{aire_tras_suprimir}}; un botón marca de una vez las pausas más largas que un umbral; «escuchar sin lo marcado» salta lo suprimido y calla lo silenciado"
+      - "Cada muletilla decidida, quitada o dejada, se guarda en un catálogo con quién la decidió, cuándo, su contexto y su sonido medido (tono, variación, largo), para reconocer las siguientes"
+      - "El detector busca también la vocal baja que cae (más baja que el habla, con el tono bajando), no solo la de tono plano: así se escapaban los «eeeh» que cierran una frase"
+      - "Silenciar una muletilla llega hasta la pausa real a cada lado si está a menos de {{busca_pausa_muletilla}}; si no hay pausa cerca, el borde queda donde estaba para no comerse la palabra vecina"
+      - "Antes de aplicar las marcas se revisan: se escucha el resultado y su transcripción se compara con la original; una marca que se lleva palabras se achica hasta quitar solo el «eh» o la pausa"
+      - "Una marca que cruza un corte ya hecho se parte en cada tramo que toca; una tarjeta de título no se corta como voz: si la persona la marca, se acorta su duración"
+      - "Una marca de silenciar que deja una palabra a medias (una repetición) se convierte en un corte en el silencio real entre las dos repeticiones"
       - "Una pieza derivada (un reel, un recorte, un avance) sale de la voz ya limpia de su fuente; antes de su render se revisan con la persona las candidatas que caen en sus tramos y su elección queda también para la fuente"
       - "Los cortes de la voz caen en silencio con fundidos de {{fundido_de_corte}}, y los compresores ven venir la frase con {{anticipacion_compresor}} de anticipación: así el comienzo tras un corte no salta"
       - "La música sube y baja con rampas de {{rampa_musica}}, nunca de golpe, y se agacha con la voz como llave"
@@ -1563,6 +1641,21 @@ conformidad:
     dado: un reel armado con tramos de un video con voz y una muletilla candidata dentro de uno de sus tramos
     cuando: se arma su voz
     entonces: sale de la voz limpia de la fuente, con las respiraciones en silencio, y la candidata se le mostró a la persona antes del render; si la eligió, queda en silencio en el reel y en la fuente
+  - id: VC-A08
+    titulo: La persona decide en la línea de tiempo
+    dado: la voz entera de un video en el editor con Silenciar y Suprimir, y las marcas que la persona hizo de oído
+    cuando: se aplican
+    entonces: lo silenciado queda mudo con el mismo largo, lo suprimido se corta y lo que sigue se adelanta, y cada muletilla decidida queda en el catálogo con quién la decidió y su sonido
+  - id: VC-A09
+    titulo: Ninguna marca se lleva palabras
+    dado: una marca de suprimir que, sin querer, incluye una palabra entera
+    cuando: se revisan las marcas antes de aplicarlas
+    entonces: la transcripción del resultado comparada con la original la delata y la marca se achica hasta quitar solo la pausa o el «eh»; una tarjeta marcada se acorta en vez de cortarse
+  - id: VC-A10
+    titulo: Sin arranque ni cola de muletilla
+    dado: una muletilla marcada que empieza 0,1 s antes de su marca y una pausa real justo antes
+    cuando: se silencia
+    entonces: el silencio llega hasta esa pausa y no se oye el comienzo del «eh»; si la vocal está pegada a una palabra sin pausa cerca, la palabra queda entera
   - id: VC-A05
     titulo: Cortes sin golpe
     dado: una frase que empieza después de un corte o de un silencio, y un cambio de nivel de la música
